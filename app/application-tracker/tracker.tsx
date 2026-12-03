@@ -19,6 +19,8 @@ function isApplication(value: unknown): value is Application {
 export default function ApplicationTracker() {
   const [applications, setApplications] = useState<Application[] | null>(null);
   const [storageError, setStorageError] = useState(false);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
 
   useEffect(() => {
     try {
@@ -52,7 +54,15 @@ export default function ApplicationTracker() {
 
     save([{ id: crypto.randomUUID(), role, employer, status: 'Saved' }, ...applications]);
     form.reset();
+    setSearch('');
+    setStatusFilter('');
   }
+
+  const query = search.trim().toLowerCase();
+  const matchingApplications = applications?.filter(({ role, employer, status }) =>
+    (statusFilter === '' || status === statusFilter) &&
+    (role.toLowerCase().includes(query) || employer.toLowerCase().includes(query)),
+  ) ?? [];
 
   return (
     <>
@@ -73,8 +83,25 @@ export default function ApplicationTracker() {
       {applications === null && <p role="status">Loading applications…</p>}
       {applications?.length === 0 && <p>No applications saved yet.</p>}
       {!!applications?.length && (
+        <>
+          <div>
+            <label htmlFor="search-applications">Search by job title or employer</label>{' '}
+            <input id="search-applications" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+            <label htmlFor="filter-application-status">Filter by status</label>{' '}
+            <select id="filter-application-status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+              <option value="">All statuses</option>
+              {statuses.map((status) => <option key={status}>{status}</option>)}
+            </select>
+          </div>
+          <p role="status">{matchingApplications.length} of {applications.length} applications shown</p>
+          {matchingApplications.length === 0 && (
+            <button type="button" onClick={() => { setSearch(''); setStatusFilter(''); }}>Clear filters</button>
+          )}
+        </>
+      )}
+      {applications !== null && matchingApplications.length > 0 && (
         <ul>
-          {applications.map((application) => (
+          {matchingApplications.map((application) => (
             <li key={application.id}>
               <strong>{application.role}</strong> at {application.employer}{' '}
               <label>
