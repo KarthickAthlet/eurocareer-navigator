@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 const storageKey = 'eurocareer.applications';
 const statuses = ['Saved', 'Applied', 'Interviewing', 'Offer', 'Closed'] as const;
@@ -32,6 +32,14 @@ export default function ApplicationTracker() {
   const [applications, setApplications] = useState<Application[] | null>(null);
   const [storageError, setStorageError] = useState(false);
   const [listingError, setListingError] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const editing = applications?.find((item) => item.id === editingId);
+
+  useEffect(() => {
+    if (editingId !== null) formRef.current?.querySelector('input')?.focus();
+  }, [editingId]);
+
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
 
@@ -55,7 +63,7 @@ export default function ApplicationTracker() {
     }
   }
 
-  function addApplication(event: FormEvent<HTMLFormElement>) {
+  function submitApplication(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!applications) return;
 
@@ -69,6 +77,15 @@ export default function ApplicationTracker() {
     const listingUrl = listingLink(enteredUrl);
     if (enteredUrl && !listingUrl) {
       setListingError(true);
+      return;
+    }
+
+    if (editing) {
+      save(applications.map((item) =>
+        item.id === editing.id ? { ...item, role, employer, listingUrl } : item,
+      ));
+      setEditingId(null);
+      setListingError(false);
       return;
     }
 
@@ -89,24 +106,29 @@ export default function ApplicationTracker() {
     <>
       <p>Save roles and update their status as you apply. Your applications are stored in this browser.</p>
       {storageError && <p role="alert">Browser storage could not be read or written. Changes may disappear when you leave this page.</p>}
-      <form onSubmit={addApplication}>
+      <form key={editing?.id ?? "add"} ref={formRef} onSubmit={submitApplication}>
         <fieldset disabled={applications === null}>
-          <legend>Add an application</legend>
+          <legend>{editing ? "Edit application" : "Add an application"}</legend>
           <label htmlFor="role">Job title</label>{' '}
-          <input id="role" name="role" required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
+          <input id="role" name="role" defaultValue={editing?.role} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
           <label htmlFor="employer">Employer</label>{' '}
-          <input id="employer" name="employer" required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
+          <input id="employer" name="employer" defaultValue={editing?.employer} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
           <label htmlFor="listing-url">Job listing URL (optional)</label>{' '}
           <input
             id="listing-url"
             name="listing-url"
+            defaultValue={listingLink(editing?.listingUrl)}
             type="url"
             maxLength={2048}
             aria-invalid={listingError || undefined}
             aria-describedby={listingError ? 'listing-url-error' : undefined}
             onChange={() => setListingError(false)}
           />{' '}
-          <button type="submit">Add application</button>
+          <button type="submit">{editing ? "Save changes" : "Add application"}</button>
+          {editing && <button type="button" onClick={() => {
+            setEditingId(null);
+            setListingError(false);
+          }}>Cancel</button>}
           {listingError && <p id="listing-url-error" role="alert">Enter a full job listing URL beginning with https:// or http://.</p>}
         </fieldset>
       </form>
@@ -154,8 +176,25 @@ export default function ApplicationTracker() {
                 </label>{' '}
                 <button
                   type="button"
+                  aria-label={`Edit ${application.role} at ${application.employer}`}
+                  disabled={editing?.id === application.id}
+                  onClick={() => {
+                    setEditingId(application.id);
+                    setListingError(false);
+                  }}
+                >
+                  Edit
+                </button>{' '}
+                <button
+                  type="button"
                   aria-label={`Remove ${application.role} at ${application.employer}`}
-                  onClick={() => save(applications.filter((item) => item.id !== application.id))}
+                  onClick={() => {
+                    if (editing?.id === application.id) {
+                      setEditingId(null);
+                      setListingError(false);
+                    }
+                    save(applications.filter((item) => item.id !== application.id));
+                  }}
                 >
                   Remove
                 </button>
