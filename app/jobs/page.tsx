@@ -2,18 +2,38 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Job discovery | EuroCareer Navigator',
-  description: 'Explore job discovery for Germany, the Netherlands, and Ireland.',
+  title: 'Find jobs | EuroCareer Navigator',
+  description: 'Find public job boards for Germany, the Netherlands, and Ireland.',
 };
+
+const jobBoards = [
+  { location: 'Germany', name: 'Federal Employment Agency job search', href: 'https://www.arbeitsagentur.de/jobsuche/?suchbereich=jobs' },
+  { location: 'Netherlands', name: 'EURES Netherlands jobseeker resources', href: 'https://eures-nederland.nl/en/' },
+  { location: 'Ireland', name: 'JobsIreland vacancies', href: 'https://jobsireland.ie/search-jobs/' },
+  { location: 'Across Europe', name: 'EURES job search', href: 'https://eures.europa.eu/index_en' },
+];
 
 export default function JobsPage() {
   return (
     <main>
       <Link href="/">EuroCareer Navigator</Link>
-      <h1>Job discovery</h1>
-      <p>Find opportunities in Germany, the Netherlands, and Ireland.</p>
-      <h2>Available vacancies</h2>
-      <p>No vacancies are listed yet.</p>
+      <h1>Find jobs</h1>
+      <p>Browse vacancies on public job boards, then save roles you want to follow up on.</p>
+
+      <section aria-labelledby="job-boards">
+        <h2 id="job-boards">Job search by destination</h2>
+        <ul>
+          {jobBoards.map(({ location, name, href }) => (
+            <li key={location}>
+              <strong>{location}</strong>{' · '}
+              <a href={href} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 32 }}>{name}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <p><Link href="/sponsorship-guide">Check a listing for sponsorship signals</Link></p>
+      <p><Link href="/application-tracker">Save a role in the application tracker</Link></p>
     </main>
   );
 }

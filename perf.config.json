@@ -4,6 +4,10 @@
     {
       "path": "/",
       "pageGroup": "home"
+    },
+    {
+      "path": "/jobs",
+      "pageGroup": "jobs"
     }
   ],
   "runs": 3,
