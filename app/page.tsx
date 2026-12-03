@@ -1,5 +1,31 @@
 import Link from 'next/link';
 
+const guideGroups = [
+  {
+    title: 'Plan your search',
+    links: [
+      { href: '/countries', label: 'Explore destinations' },
+      { href: '/search-planning', label: 'Plan your job search' },
+      { href: '/sponsorship-guide', label: 'Read sponsorship signals' },
+    ],
+  },
+  {
+    title: 'Apply and interview',
+    links: [
+      { href: '/application-checklist', label: 'Prepare an application' },
+      { href: '/recruiter-questions', label: 'Plan your recruiter questions' },
+      { href: '/interview-prep', label: 'Prepare for interviews' },
+    ],
+  },
+  {
+    title: 'Decide and relocate',
+    links: [
+      { href: '/offer-review', label: 'Review an offer' },
+      { href: '/relocation-checklist', label: 'Plan a relocation' },
+    ],
+  },
+];
+
 export default function Home() {
   return (
     <main>
@@ -14,6 +40,23 @@ export default function Home() {
         <h2 id="who-it-helps">Who it helps</h2>
         <p>Plan a European job search, shortlist roles, and keep track of your next steps.</p>
       </section>
+      <nav aria-labelledby="career-guides">
+        <h2 id="career-guides">Career guides</h2>
+        {guideGroups.map(({ title, links }) => (
+          <div key={title}>
+            <h3>{title}</h3>
+            <ul>
+              {links.map(({ href, label }) => (
+                <li key={href}>
+                  <Link href={href} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 32 }}>
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
     </main>
   );
 }
