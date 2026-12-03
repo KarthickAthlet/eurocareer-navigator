@@ -8,6 +8,10 @@
     {
       "path": "/jobs",
       "pageGroup": "jobs"
+    },
+    {
+      "path": "/application-tracker",
+      "pageGroup": "tracker"
     }
   ],
   "runs": 3,
