@@ -5,7 +5,19 @@ import { useEffect, useState, type FormEvent } from 'react';
 const storageKey = 'eurocareer.applications';
 const statuses = ['Saved', 'Applied', 'Interviewing', 'Offer', 'Closed'] as const;
 type Status = (typeof statuses)[number];
-type Application = { id: string; role: string; employer: string; status: Status };
+type Application = { id: string; role: string; employer: string; status: Status; listingUrl?: string };
+
+function listingLink(value: unknown): string | undefined {
+  if (typeof value !== 'string') return;
+  try {
+    const url = new URL(value);
+    if ((url.protocol === 'http:' || url.protocol === 'https:') && !url.username && !url.password) {
+      return url.href;
+    }
+  } catch {
+    // Older or manually edited browser data may contain an invalid link.
+  }
+}
 
 function isApplication(value: unknown): value is Application {
   if (typeof value !== 'object' || value === null) return false;
@@ -19,6 +31,7 @@ function isApplication(value: unknown): value is Application {
 export default function ApplicationTracker() {
   const [applications, setApplications] = useState<Application[] | null>(null);
   const [storageError, setStorageError] = useState(false);
+  const [listingError, setListingError] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
 
@@ -52,7 +65,15 @@ export default function ApplicationTracker() {
     const employer = String(fields.get('employer') ?? '').trim();
     if (!role || !employer) return;
 
-    save([{ id: crypto.randomUUID(), role, employer, status: 'Saved' }, ...applications]);
+    const enteredUrl = String(fields.get('listing-url') ?? '').trim();
+    const listingUrl = listingLink(enteredUrl);
+    if (enteredUrl && !listingUrl) {
+      setListingError(true);
+      return;
+    }
+
+    save([{ id: crypto.randomUUID(), role, employer, status: 'Saved', listingUrl }, ...applications]);
+    setListingError(false);
     form.reset();
     setSearch('');
     setStatusFilter('');
@@ -75,7 +96,18 @@ export default function ApplicationTracker() {
           <input id="role" name="role" required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
           <label htmlFor="employer">Employer</label>{' '}
           <input id="employer" name="employer" required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
+          <label htmlFor="listing-url">Job listing URL (optional)</label>{' '}
+          <input
+            id="listing-url"
+            name="listing-url"
+            type="url"
+            maxLength={2048}
+            aria-invalid={listingError || undefined}
+            aria-describedby={listingError ? 'listing-url-error' : undefined}
+            onChange={() => setListingError(false)}
+          />{' '}
           <button type="submit">Add application</button>
+          {listingError && <p id="listing-url-error" role="alert">Enter a full job listing URL beginning with https:// or http://.</p>}
         </fieldset>
       </form>
 
@@ -101,31 +133,35 @@ export default function ApplicationTracker() {
       )}
       {applications !== null && matchingApplications.length > 0 && (
         <ul>
-          {matchingApplications.map((application) => (
-            <li key={application.id}>
-              <strong>{application.role}</strong> at {application.employer}{' '}
-              <label>
-                Status for {application.role} at {application.employer}{' '}
-                <select
-                  value={application.status}
-                  onChange={(event) => {
-                    const status = statuses.find((option) => option === event.currentTarget.value);
-                    if (!status) return;
-                    save(applications.map((item) => item.id === application.id ? { ...item, status } : item));
-                  }}
+          {matchingApplications.map((application) => {
+            const url = listingLink(application.listingUrl);
+            return (
+              <li key={application.id}>
+                <strong>{application.role}</strong> at {application.employer}{' '}
+                {url && <><a href={url} aria-label={`Open job listing for ${application.role} at ${application.employer}`}>Open job listing</a>{' '}</>}
+                <label>
+                  Status for {application.role} at {application.employer}{' '}
+                  <select
+                    value={application.status}
+                    onChange={(event) => {
+                      const status = statuses.find((option) => option === event.currentTarget.value);
+                      if (!status) return;
+                      save(applications.map((item) => item.id === application.id ? { ...item, status } : item));
+                    }}
+                  >
+                    {statuses.map((status) => <option key={status}>{status}</option>)}
+                  </select>
+                </label>{' '}
+                <button
+                  type="button"
+                  aria-label={`Remove ${application.role} at ${application.employer}`}
+                  onClick={() => save(applications.filter((item) => item.id !== application.id))}
                 >
-                  {statuses.map((status) => <option key={status}>{status}</option>)}
-                </select>
-              </label>{' '}
-              <button
-                type="button"
-                aria-label={`Remove ${application.role} at ${application.employer}`}
-                onClick={() => save(applications.filter((item) => item.id !== application.id))}
-              >
-                Remove
-              </button>
-            </li>
-          ))}
+                  Remove
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </>
