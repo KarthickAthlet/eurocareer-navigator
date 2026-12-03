@@ -47,7 +47,11 @@ export default function Home() {
             <h3>{title}</h3>
             <ul>
               {links.map(({ href, label }) => (
-                <li key={href}><Link href={href}>{label}</Link></li>
+                <li key={href}>
+                  <Link href={href} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 32 }}>
+                    {label}
+                  </Link>
+                </li>
               ))}
             </ul>
           </div>
