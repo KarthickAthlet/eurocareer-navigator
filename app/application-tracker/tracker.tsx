@@ -196,7 +196,7 @@ export default function ApplicationTracker() {
 
   return (
     <>
-      <p>Save roles and update their status as you apply. Your applications are stored in this browser.</p>
+      <p>Your applications are stored in this browser. Export a JSON backup before clearing site data, or use it to restore your applications in another browser.</p>
       {storageError && <p role="alert">Browser storage could not be read or written. Changes may disappear when you leave this page.</p>}
       <form key={editing?.id ?? "add"} onSubmit={submitApplication}>
         <fieldset className={styles.fields} disabled={applications === null}>

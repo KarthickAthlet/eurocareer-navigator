@@ -1,5 +1,21 @@
 # EuroCareer Navigator
 
-A career portal for discovering European job opportunities and tracking applications.
+Browse curated European job sources and career guides, and keep track of your applications. The tracker stores data in the current browser and supports JSON export and restore.
 
-Development happens through focused pull requests. Once MergeDelta is installed, its scan result will be reviewed alongside the project checks before merging.
+## Run locally
+
+```sh
+npm ci
+npm run dev
+```
+
+## Release smoke check
+
+Run `npm run typecheck` and `npm run build`. On the production deployment, use a fresh browser profile and sample data to check the following.
+
+- Open the homepage, follow a career guide, and use the shared navigation to find the jobs page.
+- Open a job source and use the save link to reach the tracker form. Add a sample role with a listing URL and a follow-up due today.
+- Edit the role, change its status, and reload. Confirm the changed values persist and the due filter includes the role. Change the status to Closed and confirm the due filter excludes it.
+- Export the applications with a filter active. Restore the file in a second fresh browser profile and check the sample data. Import the same file again and verify that it adds zero applications. Try an invalid file and confirm the tracker data stays intact.
+- At phone width, use the keyboard to reach the skip link and tracker controls. Confirm that cancelling an edit returns focus to its Edit button and removing a role moves focus to Saved applications.
+- Review the release PR's MergeDelta report for the homepage, jobs page, and tracker. Record scan duration, incomplete or unverified results, and findings that affected the release decision. Keep the check advisory during the pilot.
