@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import CareerDashboard from './career-dashboard';
 
 const guideGroups = [
   {
@@ -36,6 +37,8 @@ export default function Home() {
       <p>Explore career opportunities across Europe.</p>
       <Link href="/jobs">Explore jobs</Link>{' · '}
       <Link href="/account">Account</Link>
+
+      <CareerDashboard />
 
       <section aria-labelledby="who-it-helps">
         <h2 id="who-it-helps">Who it helps</h2>
