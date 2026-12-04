@@ -1,0 +1,33 @@
+.fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.fields input {
+  width: 100%;
+  min-width: 0;
+}
+
+.fields > :is(div, p) {
+  grid-column: 1 / -1;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.5rem;
+}
+
+.actions button {
+  min-height: 44px;
+  padding-inline: 0.75rem;
+}
+
+@media (max-width: 36rem) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
