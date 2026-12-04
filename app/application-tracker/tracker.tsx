@@ -33,11 +33,11 @@ export default function ApplicationTracker() {
   const [storageError, setStorageError] = useState(false);
   const [listingError, setListingError] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const formRef = useRef<HTMLFormElement>(null);
+  const roleInputRef = useRef<HTMLInputElement>(null);
   const editing = applications?.find((item) => item.id === editingId);
 
   useEffect(() => {
-    if (editingId !== null) formRef.current?.querySelector('input')?.focus();
+    if (editingId !== null) roleInputRef.current?.focus();
   }, [editingId]);
 
   const [search, setSearch] = useState('');
@@ -106,11 +106,11 @@ export default function ApplicationTracker() {
     <>
       <p>Save roles and update their status as you apply. Your applications are stored in this browser.</p>
       {storageError && <p role="alert">Browser storage could not be read or written. Changes may disappear when you leave this page.</p>}
-      <form key={editing?.id ?? "add"} ref={formRef} onSubmit={submitApplication}>
+      <form key={editing?.id ?? "add"} onSubmit={submitApplication}>
         <fieldset disabled={applications === null}>
           <legend>{editing ? "Edit application" : "Add an application"}</legend>
           <label htmlFor="role">Job title</label>{' '}
-          <input id="role" name="role" defaultValue={editing?.role} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
+          <input ref={roleInputRef} id="role" name="role" defaultValue={editing?.role} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
           <label htmlFor="employer">Employer</label>{' '}
           <input id="employer" name="employer" defaultValue={editing?.employer} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
           <label htmlFor="listing-url">Job listing URL (optional)</label>{' '}
