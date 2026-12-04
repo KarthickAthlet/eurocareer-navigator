@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import OfferComparison from './comparison';
 
 export const metadata: Metadata = { title: "Review an offer | EuroCareer Navigator" };
 
@@ -14,6 +15,7 @@ export default function Page() {
         <li>{"Clarify work location, start date, and any relocation support."}</li>
         <li>{"List open questions to resolve with the employer."}</li>
       </ul>
+      <OfferComparison />
     </main>
   );
 }
