@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import ApprovedListings from './approved-listings';
 import SampleMatches from './sample-matches';
 
 export const metadata: Metadata = {
@@ -14,12 +15,18 @@ const jobBoards = [
   { location: 'Across Europe', name: 'EURES job search', href: 'https://eures.europa.eu/index_en' },
 ];
 
-export default function JobsPage() {
+export const dynamic = 'force-dynamic';
+
+export default async function JobsPage({ searchParams }: {
+  searchParams: Promise<{ title?: string | string[]; location?: string | string[]; page?: string | string[] }>;
+}) {
   return (
     <main>
       <Link href="/">EuroCareer Navigator</Link>
       <h1>Find jobs</h1>
       <p>Browse vacancies on public job boards, then save roles you want to follow up on.</p>
+
+      <ApprovedListings filters={await searchParams} />
 
       <section aria-labelledby="job-boards">
         <h2 id="job-boards">Job search by destination</h2>

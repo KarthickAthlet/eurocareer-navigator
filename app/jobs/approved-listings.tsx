@@ -1,0 +1,74 @@
+import Link from 'next/link';
+import { serverAuth } from '../../lib/supabase/server';
+
+const pageSize = 20;
+
+type Filters = { title?: string | string[]; location?: string | string[]; page?: string | string[] };
+
+function field(value: string | string[] | undefined) {
+  return typeof value === 'string' ? value.trim().slice(0, 80) : '';
+}
+
+function pattern(value: string) {
+  return `%${value.replace(/[\\%_]/g, '\\$&')}%`;
+}
+
+export default async function ApprovedListings({ filters }: { filters: Filters }) {
+  const client = await serverAuth();
+  if (!client) return null;
+  const { data: { user } } = await client.auth.getUser();
+  if (!user) return <p><Link href="/sign-in">Sign in</Link> to browse live listings as feeds become available.</p>;
+
+  const title = field(filters.title);
+  const location = field(filters.location);
+  const requestedPage = typeof filters.page === 'string' && /^\d{1,4}$/.test(filters.page) ? Number(filters.page) : 1;
+  const page = Math.max(1, requestedPage);
+  const offset = (page - 1) * pageSize;
+
+  let query = client.from('approved_job_listings')
+    .select('board_token,source_id,title,employer,location,original_url,last_seen_at')
+    .order('last_seen_at', { ascending: false }).order('board_token').order('source_id')
+    .range(offset, offset + pageSize);
+  if (title) query = query.ilike('title', pattern(title));
+  if (location) query = query.ilike('location', pattern(location));
+  const { data, error } = await query;
+
+  function pageLink(target: number) {
+    return { pathname: '/jobs', query: { title, location, page: target } };
+  }
+
+  return (
+    <section aria-labelledby="approved-jobs">
+      <h2 id="approved-jobs">Live Job Explorer</h2>
+      <form action="/jobs">
+        <p><label htmlFor="job-title-filter">Job title</label>{' '}
+          <input id="job-title-filter" name="title" defaultValue={title} maxLength={80} /></p>
+        <p><label htmlFor="job-location-filter">Location</label>{' '}
+          <input id="job-location-filter" name="location" defaultValue={location} maxLength={80} /></p>
+        <button type="submit">Search listings</button>{' '}
+        {(title || location) && <Link href="/jobs">Clear filters</Link>}
+      </form>
+      {error ? <p role="alert">Live listings could not be loaded. Try again later.</p> :
+        data.length === 0 ? <p>{title || location
+          ? 'No available listings match these filters.'
+          : 'No live listings are available on this page. You can still use the job board links below.'}</p> :
+        <ul>
+          {data.slice(0, pageSize).map((job) => (
+            <li key={`${job.board_token}:${job.source_id}`}>
+              <h3>{job.title}</h3>
+              <p>{job.employer} · {job.location ?? 'Location not listed'}</p>
+              <p>Source: Greenhouse · Checked <time dateTime={job.last_seen_at}>{job.last_seen_at.slice(0, 10)}</time> · Sponsorship unknown</p>
+              <a href={job.original_url}>View original listing for {job.title}</a>
+            </li>
+          ))}
+        </ul>}
+      {!error && (page > 1 || data.length > pageSize) && (
+        <nav aria-label="Job listing pages">
+          {page > 1 && <Link href={pageLink(page - 1)}>Previous page</Link>}{' '}
+          <span>Page {page}</span>{' '}
+          {data.length > pageSize && page < 9999 && <Link href={pageLink(page + 1)}>Next page</Link>}
+        </nav>
+      )}
+    </section>
+  );
+}
