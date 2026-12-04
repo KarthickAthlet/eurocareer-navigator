@@ -19,3 +19,9 @@ Run `npm run typecheck` and `npm run build`. On the production deployment, use a
 - Export the applications with a filter active. Restore the file in a second fresh browser profile and check the sample data. Import the same file again and verify that it adds zero applications. Try an invalid file and confirm the tracker data stays intact.
 - At phone width, use the keyboard to reach the skip link and tracker controls. Confirm that cancelling an edit returns focus to its Edit button and removing a role moves focus to Saved applications.
 - Review the release PR's MergeDelta report for the homepage, jobs page, and tracker. Record scan duration, incomplete or unverified results, and findings that affected the release decision. Keep the check advisory during the pilot.
+
+## Optional account sign-in
+
+Use a dedicated EuroCareer Supabase project. Copy `.env.example` to `.env.local` and fill in the project URL, publishable key, and the public origin of this deployment. Enable GitHub as an OAuth provider in Supabase, using the Supabase callback URI in the GitHub OAuth app. Add `<EuroCareer origin>/auth/callback` to the Supabase redirect allowlist.
+
+Start the app at the configured origin and open `/account`. A signed-out visitor should land at `/sign-in`. Sign in with GitHub, refresh to check the session, then sign out and confirm `/account` requires sign-in again. The existing public pages can build and run without Auth settings.
