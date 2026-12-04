@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Bookmark from './saved/bookmark';
 import { serverAuth } from '../../lib/supabase/server';
 
 const pageSize = 20;
@@ -32,6 +33,13 @@ export default async function ApprovedListings({ filters }: { filters: Filters }
   if (title) query = query.ilike('title', pattern(title));
   if (location) query = query.ilike('location', pattern(location));
   const { data, error } = await query;
+  const visible = data?.slice(0, pageSize) ?? [];
+  const ids = visible.map(({ source_id }) => source_id);
+  const { data: bookmarks, error: bookmarkError } = ids.length
+    ? await client.from('saved_jobs').select('source_id').eq('user_id', user.id)
+        .eq('source', 'greenhouse').in('source_id', ids)
+    : { data: [], error: null };
+  const savedIds = new Set((bookmarks ?? []).map(({ source_id }) => source_id));
 
   function pageLink(target: number) {
     return { pathname: '/jobs', query: { title, location, page: target } };
@@ -40,6 +48,8 @@ export default async function ApprovedListings({ filters }: { filters: Filters }
   return (
     <section aria-labelledby="approved-jobs">
       <h2 id="approved-jobs">Live Job Explorer</h2>
+      <p><Link href="/jobs/saved">View saved jobs</Link></p>
+      {bookmarkError && <p role="alert">Saved status could not be loaded for these results.</p>}
       <form action="/jobs">
         <p><label htmlFor="job-title-filter">Job title</label>{' '}
           <input id="job-title-filter" name="title" defaultValue={title} maxLength={80} /></p>
@@ -53,12 +63,13 @@ export default async function ApprovedListings({ filters }: { filters: Filters }
           ? 'No available listings match these filters.'
           : 'No live listings are available on this page. You can still use the job board links below.'}</p> :
         <ul>
-          {data.slice(0, pageSize).map((job) => (
+          {visible.map((job) => (
             <li key={`${job.board_token}:${job.source_id}`}>
               <h3>{job.title}</h3>
               <p>{job.employer} · {job.location ?? 'Location not listed'}</p>
               <p>Source: Greenhouse · Checked <time dateTime={job.last_seen_at}>{job.last_seen_at.slice(0, 10)}</time> · Sponsorship unknown</p>
               <a href={job.original_url}>View original listing for {job.title}</a>
+              {!bookmarkError && <Bookmark sourceId={job.source_id} title={job.title} saved={savedIds.has(job.source_id)} />}
             </li>
           ))}
         </ul>}
