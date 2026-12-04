@@ -11,7 +11,9 @@ export default function ApplicationTrackerPage() {
     <main>
       <Link href="/">EuroCareer Navigator</Link>
       <h1>Application tracker</h1>
-      <ApplicationTracker />
+      <div id="add-application" tabIndex={-1}>
+        <ApplicationTracker />
+      </div>
     </main>
   );
 }

@@ -33,7 +33,7 @@ export default function JobsPage() {
       </section>
 
       <p><Link href="/sponsorship-guide">Check a listing for sponsorship signals</Link></p>
-      <p><Link href="/application-tracker">Save a role in the application tracker</Link></p>
+      <p>Copy the original job listing URL, then <Link href="/application-tracker#add-application">save the role in the application tracker</Link>.</p>
     </main>
   );
 }
