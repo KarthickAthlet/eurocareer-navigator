@@ -9,6 +9,7 @@ const groups = [
   { name: 'Career workspace', links: [
     { href: '/application-tracker', label: 'Application tracker' },
     { href: '/profile', label: 'Candidate profile' },
+    { href: '/recruiters', label: 'Recruiter contacts' },
   ] },
 ] as const;
 
