@@ -5,7 +5,15 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 const storageKey = 'eurocareer.applications';
 const statuses = ['Saved', 'Applied', 'Interviewing', 'Offer', 'Closed'] as const;
 type Status = (typeof statuses)[number];
-type Application = { id: string; role: string; employer: string; status: Status; listingUrl?: string };
+type Application = {
+  id: string;
+  role: string;
+  employer: string;
+  status: Status;
+  listingUrl?: string;
+  nextAction?: string;
+  followUpDate?: string;
+};
 
 function listingLink(value: unknown): string | undefined {
   if (typeof value !== 'string') return;
@@ -80,16 +88,19 @@ export default function ApplicationTracker() {
       return;
     }
 
+    const nextAction = String(fields.get('next-action') ?? '').trim() || undefined;
+    const followUpDate = String(fields.get('follow-up-date') ?? '') || undefined;
+
     if (editing) {
       save(applications.map((item) =>
-        item.id === editing.id ? { ...item, role, employer, listingUrl } : item,
+        item.id === editing.id ? { ...item, role, employer, listingUrl, nextAction, followUpDate } : item,
       ));
       setEditingId(null);
       setListingError(false);
       return;
     }
 
-    save([{ id: crypto.randomUUID(), role, employer, status: 'Saved', listingUrl }, ...applications]);
+    save([{ id: crypto.randomUUID(), role, employer, status: 'Saved', listingUrl, nextAction, followUpDate }, ...applications]);
     setListingError(false);
     form.reset();
     setSearch('');
@@ -124,6 +135,10 @@ export default function ApplicationTracker() {
             aria-describedby={listingError ? 'listing-url-error' : undefined}
             onChange={() => setListingError(false)}
           />{' '}
+          <label htmlFor="next-action">Next action (optional)</label>{' '}
+          <input id="next-action" name="next-action" maxLength={160} defaultValue={editing?.nextAction} />{' '}
+          <label htmlFor="follow-up-date">Follow-up date (optional)</label>{' '}
+          <input id="follow-up-date" name="follow-up-date" type="date" defaultValue={editing?.followUpDate} />{' '}
           <button type="submit">{editing ? "Save changes" : "Add application"}</button>
           {editing && <button type="button" onClick={() => {
             setEditingId(null);
@@ -161,6 +176,12 @@ export default function ApplicationTracker() {
               <li key={application.id}>
                 <strong>{application.role}</strong> at {application.employer}{' '}
                 {url && <><a href={url} aria-label={`Open job listing for ${application.role} at ${application.employer}`}>Open job listing</a>{' '}</>}
+                {typeof application.nextAction === 'string' && application.nextAction && (
+                  <p>Next action: {application.nextAction}</p>
+                )}
+                {typeof application.followUpDate === 'string' && /^\d{4,}-\d{2}-\d{2}$/.test(application.followUpDate) && (
+                  <p>Follow up on <time dateTime={application.followUpDate}>{application.followUpDate}</time></p>
+                )}
                 <label>
                   Status for {application.role} at {application.employer}{' '}
                   <select
