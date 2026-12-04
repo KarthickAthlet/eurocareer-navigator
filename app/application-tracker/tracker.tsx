@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import styles from './tracker.module.css';
+import { calendarDate, followUpCalendar } from '../../lib/jobs/follow-up-calendar';
 
 const storageKey = 'eurocareer.applications';
 const statuses = ['Saved', 'Applied', 'Interviewing', 'Offer', 'Closed'] as const;
@@ -163,17 +164,30 @@ export default function ApplicationTracker() {
     setRestoreMessage(`Imported ${additions.length} applications. Skipped ${skipped} duplicates.`);
   }
 
-  function downloadApplications() {
-    if (!applications?.length) return;
-
-    const data = JSON.stringify({ version: 1, applications }, null, 2);
-    const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  function downloadFile(data: string, type: string, filename: string) {
+    const url = URL.createObjectURL(new Blob([data], { type }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'eurocareer-applications.json';
+    link.download = filename;
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+
+  function downloadApplications() {
+    if (!applications?.length) return;
+    const data = JSON.stringify({ version: 1, applications }, null, 2);
+    downloadFile(data, 'application/json', 'eurocareer-applications.json');
+  }
+
+  function downloadFollowUps() {
+    if (!applications) return;
+    const calendar = followUpCalendar(applications, new Date());
+    if (calendar) downloadFile(calendar, 'text/calendar;charset=utf-8', 'eurocareer-follow-ups.ics');
+  }
+
+  const hasCalendarFollowUps = applications?.some(({ status, followUpDate }) =>
+    status !== 'Closed' && calendarDate(followUpDate) !== null,
+  );
 
   const query = search.trim().toLowerCase();
   const now = new Date();
@@ -246,7 +260,10 @@ export default function ApplicationTracker() {
       {applications?.length === 0 && <p>No applications saved yet.</p>}
       {!!applications?.length && (
         <>
-          <button type="button" onClick={downloadApplications}>Export all applications (JSON)</button>
+          <button type="button" onClick={downloadApplications}>Export all applications (JSON)</button>{' '}
+          {hasCalendarFollowUps && (
+            <button type="button" onClick={downloadFollowUps}>Export open follow-ups (.ics)</button>
+          )}
           <div>
             <label htmlFor="search-applications">Search by job title or employer</label>{' '}
             <input id="search-applications" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
