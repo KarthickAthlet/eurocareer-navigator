@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import SampleMatches from './sample-matches';
 
 export const metadata: Metadata = {
   title: 'Find jobs | EuroCareer Navigator',
@@ -34,6 +35,7 @@ export default function JobsPage() {
 
       <p><Link href="/sponsorship-guide">Check a listing for sponsorship signals</Link></p>
       <p>Copy the original job listing URL, then <Link href="/application-tracker#add-application">save the role in the application tracker</Link>.</p>
+      <SampleMatches />
     </main>
   );
 }
