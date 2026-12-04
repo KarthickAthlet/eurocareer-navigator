@@ -25,3 +25,5 @@ Run `npm run typecheck` and `npm run build`. On the production deployment, use a
 Use a dedicated EuroCareer Supabase project. Copy `.env.example` to `.env.local` and fill in the project URL, publishable key, and the public origin of this deployment. Enable GitHub as an OAuth provider in Supabase, using the Supabase callback URI in the GitHub OAuth app. Add `<EuroCareer origin>/auth/callback` to the Supabase redirect allowlist.
 
 Start the app at the configured origin and open `/account`. A signed-out visitor should land at `/sign-in`. Sign in with GitHub, refresh to check the session, then sign out and confirm `/account` requires sign-in again. The existing public pages can build and run without Auth settings.
+
+Run `node scripts/smoke-auth.mjs http://localhost:3001 configured` against a deployment with Auth settings. Use `unconfigured` in a credential-free development build. The script covers public page access, the protected account redirect, and an OAuth callback without a code. Complete the browser sign-in, refresh, and sign-out steps above to verify the real GitHub flow.
