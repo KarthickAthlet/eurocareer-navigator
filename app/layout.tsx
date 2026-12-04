@@ -18,6 +18,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link href="/">Home</Link>
             <Link href="/jobs">Find jobs</Link>
             <Link href="/application-tracker">Application tracker</Link>
+            <Link href="/profile">Candidate profile</Link>
           </nav>
         </header>
         <div id="page-content" tabIndex={-1}>{children}</div>
