@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import styles from './tracker.module.css';
 
 const storageKey = 'eurocareer.applications';
 const statuses = ['Saved', 'Applied', 'Interviewing', 'Offer', 'Closed'] as const;
@@ -52,10 +53,18 @@ export default function ApplicationTracker() {
   const [listingError, setListingError] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const roleInputRef = useRef<HTMLInputElement>(null);
+  const savedHeadingRef = useRef<HTMLHeadingElement>(null);
+  const returnFocusId = useRef<string | null>(null);
   const editing = applications?.find((item) => item.id === editingId);
 
   useEffect(() => {
-    if (editingId !== null) roleInputRef.current?.focus();
+    if (editingId !== null) {
+      roleInputRef.current?.focus();
+    } else if (returnFocusId.current !== null) {
+      const editButton = document.getElementById(`edit-application-${returnFocusId.current}`);
+      (editButton ?? savedHeadingRef.current)?.focus();
+      returnFocusId.current = null;
+    }
   }, [editingId]);
 
   const [search, setSearch] = useState('');
@@ -108,6 +117,7 @@ export default function ApplicationTracker() {
       save(applications.map((item) =>
         item.id === editing.id ? { ...item, role, employer, listingUrl, nextAction, followUpDate } : item,
       ));
+      returnFocusId.current = editing.id;
       setEditingId(null);
       setListingError(false);
       return;
@@ -189,7 +199,7 @@ export default function ApplicationTracker() {
       <p>Save roles and update their status as you apply. Your applications are stored in this browser.</p>
       {storageError && <p role="alert">Browser storage could not be read or written. Changes may disappear when you leave this page.</p>}
       <form key={editing?.id ?? "add"} onSubmit={submitApplication}>
-        <fieldset disabled={applications === null}>
+        <fieldset className={styles.fields} disabled={applications === null}>
           <legend>{editing ? "Edit application" : "Add an application"}</legend>
           <label htmlFor="role">Job title</label>{' '}
           <input ref={roleInputRef} id="role" name="role" defaultValue={editing?.role} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
@@ -210,16 +220,19 @@ export default function ApplicationTracker() {
           <input id="next-action" name="next-action" maxLength={160} defaultValue={editing?.nextAction} />{' '}
           <label htmlFor="follow-up-date">Follow-up date (optional)</label>{' '}
           <input id="follow-up-date" name="follow-up-date" type="date" defaultValue={editing?.followUpDate} />{' '}
-          <button type="submit">{editing ? "Save changes" : "Add application"}</button>
-          {editing && <button type="button" onClick={() => {
-            setEditingId(null);
-            setListingError(false);
-          }}>Cancel</button>}
+          <div className={styles.actions}>
+            <button type="submit">{editing ? "Save changes" : "Add application"}</button>
+            {editing && <button type="button" onClick={() => {
+              returnFocusId.current = editing.id;
+              setEditingId(null);
+              setListingError(false);
+            }}>Cancel</button>}
+          </div>
           {listingError && <p id="listing-url-error" role="alert">Enter a full job listing URL beginning with https:// or http://.</p>}
         </fieldset>
       </form>
 
-      <h2>Saved applications</h2>
+      <h2 ref={savedHeadingRef} tabIndex={-1}>Saved applications</h2>
       <label htmlFor="restore-applications">Restore from a EuroCareer JSON backup</label>{' '}
       <input
         id="restore-applications"
@@ -280,30 +293,34 @@ export default function ApplicationTracker() {
                     {statuses.map((status) => <option key={status}>{status}</option>)}
                   </select>
                 </label>{' '}
-                <button
-                  type="button"
-                  aria-label={`Edit ${application.role} at ${application.employer}`}
-                  disabled={editing?.id === application.id}
-                  onClick={() => {
-                    setEditingId(application.id);
-                    setListingError(false);
-                  }}
-                >
-                  Edit
-                </button>{' '}
-                <button
-                  type="button"
-                  aria-label={`Remove ${application.role} at ${application.employer}`}
-                  onClick={() => {
-                    if (editing?.id === application.id) {
-                      setEditingId(null);
+                <div className={styles.actions}>
+                  <button
+                    id={`edit-application-${application.id}`}
+                    type="button"
+                    aria-label={`Edit ${application.role} at ${application.employer}`}
+                    disabled={editing?.id === application.id}
+                    onClick={() => {
+                      setEditingId(application.id);
                       setListingError(false);
-                    }
-                    save(applications.filter((item) => item.id !== application.id));
-                  }}
-                >
-                  Remove
-                </button>
+                    }}
+                  >
+                    Edit
+                  </button>{' '}
+                  <button
+                    type="button"
+                    aria-label={`Remove ${application.role} at ${application.employer}`}
+                    onClick={() => {
+                      if (editing?.id === application.id) {
+                        setEditingId(null);
+                        setListingError(false);
+                      }
+                      save(applications.filter((item) => item.id !== application.id));
+                      savedHeadingRef.current?.focus();
+                    }}
+                  >
+                    Remove
+                  </button>
+                </div>
               </li>
             );
           })}
