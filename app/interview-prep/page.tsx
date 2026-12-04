@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import InterviewPractice from './practice';
 
 export const metadata: Metadata = { title: "Prepare for interviews | EuroCareer Navigator" };
 
@@ -14,6 +15,7 @@ export default function Page() {
         <li>{"Describe your contribution and the result."}</li>
         <li>{"Prepare questions about the role, team, and hiring process."}</li>
       </ul>
+      <InterviewPractice />
     </main>
   );
 }
