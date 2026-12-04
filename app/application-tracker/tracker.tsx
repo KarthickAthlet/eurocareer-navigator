@@ -4,18 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import styles from './tracker.module.css';
 import { calendarDate, followUpCalendar } from '../../lib/jobs/follow-up-calendar';
 
-const storageKey = 'eurocareer.applications';
-const statuses = ['Saved', 'Applied', 'Interviewing', 'Offer', 'Closed'] as const;
-type Status = (typeof statuses)[number];
-type Application = {
-  id: string;
-  role: string;
-  employer: string;
-  status: Status;
-  listingUrl?: string;
-  nextAction?: string;
-  followUpDate?: string;
-};
+import { isApplication, readApplications, statuses, writeApplications, type Application } from './application-storage';
 
 function listingLink(value: unknown): string | undefined {
   if (typeof value !== 'string') return;
@@ -27,15 +16,6 @@ function listingLink(value: unknown): string | undefined {
   } catch {
     // Older or manually edited browser data may contain an invalid link.
   }
-}
-
-function isApplication(value: unknown): value is Application {
-  if (typeof value !== 'object' || value === null) return false;
-  const item = value as Partial<Application>;
-  return typeof item.id === 'string' &&
-    typeof item.role === 'string' &&
-    typeof item.employer === 'string' &&
-    statuses.some((status) => status === item.status);
 }
 
 function isBackupApplication(value: unknown): value is Application {
@@ -74,8 +54,7 @@ export default function ApplicationTracker() {
 
   useEffect(() => {
     try {
-      const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
-      currentApplications.current = Array.isArray(saved) ? saved.filter(isApplication) : [];
+      currentApplications.current = readApplications();
       setApplications(currentApplications.current);
     } catch {
       setApplications([]);
@@ -87,7 +66,7 @@ export default function ApplicationTracker() {
     currentApplications.current = next;
     setApplications(next);
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
+      writeApplications(next);
       setStorageError(false);
     } catch {
       setStorageError(true);
