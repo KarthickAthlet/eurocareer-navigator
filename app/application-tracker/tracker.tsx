@@ -107,6 +107,18 @@ export default function ApplicationTracker() {
     setStatusFilter('');
   }
 
+  function downloadApplications() {
+    if (!applications?.length) return;
+
+    const data = JSON.stringify({ version: 1, applications }, null, 2);
+    const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'eurocareer-applications.json';
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   const query = search.trim().toLowerCase();
   const matchingApplications = applications?.filter(({ role, employer, status }) =>
     (statusFilter === '' || status === statusFilter) &&
@@ -153,6 +165,7 @@ export default function ApplicationTracker() {
       {applications?.length === 0 && <p>No applications saved yet.</p>}
       {!!applications?.length && (
         <>
+          <button type="button" onClick={downloadApplications}>Export all applications (JSON)</button>
           <div>
             <label htmlFor="search-applications">Search by job title or employer</label>{' '}
             <input id="search-applications" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
