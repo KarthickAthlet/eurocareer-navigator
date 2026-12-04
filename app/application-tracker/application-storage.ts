@@ -1,0 +1,30 @@
+const storageKey = 'eurocareer.applications';
+export const statuses = ['Saved', 'Applied', 'Interviewing', 'Offer', 'Closed'] as const;
+type Status = (typeof statuses)[number];
+export type Application = {
+  id: string;
+  role: string;
+  employer: string;
+  status: Status;
+  listingUrl?: string;
+  nextAction?: string;
+  followUpDate?: string;
+};
+
+export function isApplication(value: unknown): value is Application {
+  if (typeof value !== 'object' || value === null) return false;
+  const item = value as Partial<Application>;
+  return typeof item.id === 'string' &&
+    typeof item.role === 'string' &&
+    typeof item.employer === 'string' &&
+    statuses.some((status) => status === item.status);
+}
+
+export function readApplications(): Application[] {
+  const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+  return Array.isArray(saved) ? saved.filter(isApplication) : [];
+}
+
+export function writeApplications(applications: Application[]) {
+  localStorage.setItem(storageKey, JSON.stringify(applications));
+}
