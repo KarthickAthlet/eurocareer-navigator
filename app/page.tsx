@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { accountApplications } from './application-tracker/account-storage';
 import CareerDashboard from './career-dashboard';
 
 const guideGroups = [
@@ -27,7 +28,10 @@ const guideGroups = [
   },
 ];
 
-export default function Home() {
+export const dynamic = 'force-dynamic';
+
+export default async function Home() {
+  const source = await accountApplications();
   return (
     <main>
       <nav aria-label="Career tools">
@@ -38,7 +42,7 @@ export default function Home() {
       <Link href="/jobs">Explore jobs</Link>{' · '}
       <Link href="/account">Account</Link>
 
-      <CareerDashboard />
+      <CareerDashboard source={source} />
 
       <section aria-labelledby="who-it-helps">
         <h2 id="who-it-helps">Who it helps</h2>

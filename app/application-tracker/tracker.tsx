@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { changeAccountApplications } from './actions';
 import styles from './tracker.module.css';
 import { calendarDate, followUpCalendar } from '../../lib/jobs/follow-up-calendar';
 
@@ -26,9 +27,13 @@ function isBackupApplication(value: unknown): value is Application {
       (typeof value.followUpDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.followUpDate)));
 }
 
-export default function ApplicationTracker() {
-  const [applications, setApplications] = useState<Application[] | null>(null);
-  const currentApplications = useRef<Application[]>([]);
+export default function ApplicationTracker({ initialApplications }: { initialApplications: Application[] | null }) {
+  const accountMode = initialApplications !== null;
+  const [applications, setApplications] = useState(initialApplications);
+  const currentApplications = useRef<Application[]>(initialApplications ?? []);
+  const saving = useRef(false);
+  const [pending, setPending] = useState(false);
+  const [accountError, setAccountError] = useState('');
   const [restoreMessage, setRestoreMessage] = useState('');
   const [storageError, setStorageError] = useState(false);
   const [listingError, setListingError] = useState(false);
@@ -53,6 +58,7 @@ export default function ApplicationTracker() {
   const [statusFilter, setStatusFilter] = useState('');
 
   useEffect(() => {
+    if (accountMode) return;
     try {
       currentApplications.current = readApplications();
       setApplications(currentApplications.current);
@@ -60,9 +66,35 @@ export default function ApplicationTracker() {
       setApplications([]);
       setStorageError(true);
     }
-  }, []);
+  }, [accountMode]);
 
-  function save(next: Application[]) {
+  async function save(next: Application[], change: Parameters<typeof changeAccountApplications>[0]) {
+    if (accountMode) {
+      if (saving.current) return null;
+      saving.current = true;
+      setPending(true);
+      try {
+        const result = await changeAccountApplications(change);
+        if ('error' in result) {
+          setAccountError(result.error);
+          return null;
+        }
+        const ids = new Set(result.ids);
+        const persisted = change.type === 'import'
+          ? [...currentApplications.current, ...change.records.filter((record) => ids.has(record.id.toLowerCase()))]
+          : next;
+        currentApplications.current = persisted;
+        setApplications(persisted);
+        setAccountError('');
+        return result.ids.length;
+      } catch {
+        setAccountError('Applications could not be saved. Please try again.');
+        return null;
+      } finally {
+        saving.current = false;
+        setPending(false);
+      }
+    }
     currentApplications.current = next;
     setApplications(next);
     try {
@@ -71,11 +103,12 @@ export default function ApplicationTracker() {
     } catch {
       setStorageError(true);
     }
+    return change.type === 'import' ? change.records.length : 1;
   }
 
-  function submitApplication(event: FormEvent<HTMLFormElement>) {
+  async function submitApplication(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!applications) return;
+    if (!applications || saving.current) return;
 
     const form = event.currentTarget;
     const fields = new FormData(form);
@@ -94,16 +127,16 @@ export default function ApplicationTracker() {
     const followUpDate = String(fields.get('follow-up-date') ?? '') || undefined;
 
     if (editing) {
-      save(applications.map((item) =>
-        item.id === editing.id ? { ...item, role, employer, listingUrl, nextAction, followUpDate } : item,
-      ));
+      const record = { ...editing, role, employer, listingUrl, nextAction, followUpDate };
+      if (await save(applications.map((item) => item.id === editing.id ? record : item), { type: 'edit', record }) === null) return;
       returnFocusId.current = editing.id;
       setEditingId(null);
       setListingError(false);
       return;
     }
 
-    save([{ id: crypto.randomUUID(), role, employer, status: 'Saved', listingUrl, nextAction, followUpDate }, ...applications]);
+    const record: Application = { id: crypto.randomUUID(), role, employer, status: 'Saved', listingUrl, nextAction, followUpDate };
+    if (await save([record, ...applications], { type: 'add', records: [record] }) === null) return;
     setListingError(false);
     form.reset();
     setDueOnly(false);
@@ -131,6 +164,12 @@ export default function ApplicationTracker() {
       return;
     }
 
+    await importApplications(imported);
+  }
+
+  async function importApplications(imported: Application[]) {
+    if (saving.current) return;
+    setRestoreMessage('');
     const existing = currentApplications.current;
     const ids = new Set(existing.map((item) => item.id));
     const additions = imported.filter((item) => {
@@ -138,9 +177,8 @@ export default function ApplicationTracker() {
       ids.add(item.id);
       return true;
     });
-    if (additions.length) save([...existing, ...additions]);
-    const skipped = imported.length - additions.length;
-    setRestoreMessage(`Imported ${additions.length} applications. Skipped ${skipped} duplicates.`);
+    const count = additions.length ? await save([...existing, ...additions], { type: 'import', records: additions }) : 0;
+    if (count !== null) setRestoreMessage(`Imported ${count} applications. Skipped ${imported.length - count} duplicates.`);
   }
 
   function downloadFile(data: string, type: string, filename: string) {
@@ -189,10 +227,18 @@ export default function ApplicationTracker() {
 
   return (
     <>
-      <p>Your applications are stored in this browser. Export a JSON backup before clearing site data, or use it to restore your applications in another browser.</p>
+      <p>{accountMode ? 'Your applications are saved to your EuroCareer account.' : 'Your applications are stored in this browser. Export a JSON backup before clearing site data, or use it to restore your applications in another browser.'}</p>
+      {accountError && <p role="alert">{accountError}</p>}
+      {accountMode && <p><button type="button" disabled={pending} onClick={() => {
+        try {
+          void importApplications(readApplications());
+        } catch {
+          setRestoreMessage('Browser applications could not be read.');
+        }
+      }}>Import applications from this browser</button></p>}
       {storageError && <p role="alert">Browser storage could not be read or written. Changes may disappear when you leave this page.</p>}
       <form key={editing?.id ?? "add"} onSubmit={submitApplication}>
-        <fieldset className={styles.fields} disabled={applications === null}>
+        <fieldset className={styles.fields} disabled={applications === null || pending}>
           <legend>{editing ? "Edit application" : "Add an application"}</legend>
           <label htmlFor="role">Job title</label>{' '}
           <input ref={roleInputRef} id="role" name="role" defaultValue={editing?.role} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
@@ -231,7 +277,7 @@ export default function ApplicationTracker() {
         id="restore-applications"
         type="file"
         accept=".json,application/json"
-        disabled={applications === null}
+        disabled={applications === null || pending}
         onChange={restoreApplications}
       />
       {restoreMessage && <p role="status">{restoreMessage}</p>}
@@ -279,11 +325,12 @@ export default function ApplicationTracker() {
                 <label>
                   Status for {application.role} at {application.employer}{' '}
                   <select
+                    disabled={pending}
                     value={application.status}
                     onChange={(event) => {
                       const status = statuses.find((option) => option === event.currentTarget.value);
                       if (!status) return;
-                      save(applications.map((item) => item.id === application.id ? { ...item, status } : item));
+                      void save(applications.map((item) => item.id === application.id ? { ...item, status } : item), { type: 'status', id: application.id, status });
                     }}
                   >
                     {statuses.map((status) => <option key={status}>{status}</option>)}
@@ -294,7 +341,7 @@ export default function ApplicationTracker() {
                     id={`edit-application-${application.id}`}
                     type="button"
                     aria-label={`Edit ${application.role} at ${application.employer}`}
-                    disabled={editing?.id === application.id}
+                    disabled={pending || editing?.id === application.id}
                     onClick={() => {
                       setEditingId(application.id);
                       setListingError(false);
@@ -305,12 +352,13 @@ export default function ApplicationTracker() {
                   <button
                     type="button"
                     aria-label={`Remove ${application.role} at ${application.employer}`}
-                    onClick={() => {
+                    disabled={pending}
+                    onClick={async () => {
+                      if (await save(applications.filter((item) => item.id !== application.id), { type: 'remove', id: application.id }) === null) return;
                       if (editing?.id === application.id) {
                         setEditingId(null);
                         setListingError(false);
                       }
-                      save(applications.filter((item) => item.id !== application.id));
                       savedHeadingRef.current?.focus();
                     }}
                   >
