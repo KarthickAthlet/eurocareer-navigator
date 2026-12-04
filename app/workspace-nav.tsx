@@ -11,6 +11,10 @@ const groups = [
     { href: '/profile', label: 'Candidate profile' },
     { href: '/recruiters', label: 'Recruiter contacts' },
   ] },
+  { name: 'Preparation', links: [
+    { href: '/interview-prep', label: 'Interview practice' },
+    { href: '/skill-roadmap', label: 'Skill roadmap' },
+  ] },
 ] as const;
 
 export default function WorkspaceNav() {
