@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 
 const storageKey = 'eurocareer.applications';
 const statuses = ['Saved', 'Applied', 'Interviewing', 'Offer', 'Closed'] as const;
@@ -36,8 +36,18 @@ function isApplication(value: unknown): value is Application {
     statuses.some((status) => status === item.status);
 }
 
+function isBackupApplication(value: unknown): value is Application {
+  return isApplication(value) &&
+    (value.listingUrl === undefined || listingLink(value.listingUrl) !== undefined) &&
+    (value.nextAction === undefined || typeof value.nextAction === 'string') &&
+    (value.followUpDate === undefined ||
+      (typeof value.followUpDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.followUpDate)));
+}
+
 export default function ApplicationTracker() {
   const [applications, setApplications] = useState<Application[] | null>(null);
+  const currentApplications = useRef<Application[]>([]);
+  const [restoreMessage, setRestoreMessage] = useState('');
   const [storageError, setStorageError] = useState(false);
   const [listingError, setListingError] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -55,7 +65,8 @@ export default function ApplicationTracker() {
   useEffect(() => {
     try {
       const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
-      setApplications(Array.isArray(saved) ? saved.filter(isApplication) : []);
+      currentApplications.current = Array.isArray(saved) ? saved.filter(isApplication) : [];
+      setApplications(currentApplications.current);
     } catch {
       setApplications([]);
       setStorageError(true);
@@ -63,6 +74,7 @@ export default function ApplicationTracker() {
   }, []);
 
   function save(next: Application[]) {
+    currentApplications.current = next;
     setApplications(next);
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
@@ -107,6 +119,38 @@ export default function ApplicationTracker() {
     setDueOnly(false);
     setSearch('');
     setStatusFilter('');
+  }
+
+  async function restoreApplications(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+
+    let imported: Application[];
+    try {
+      const backup = JSON.parse(await file.text()) as { version?: unknown; applications?: unknown } | null;
+      if (backup?.version !== 1 || !Array.isArray(backup.applications) ||
+          !backup.applications.every(isBackupApplication)) {
+        setRestoreMessage('Choose a valid EuroCareer JSON export. Your applications were not changed.');
+        return;
+      }
+      imported = backup.applications;
+    } catch {
+      setRestoreMessage('The backup could not be read. Your applications were not changed.');
+      return;
+    }
+
+    const existing = currentApplications.current;
+    const ids = new Set(existing.map((item) => item.id));
+    const additions = imported.filter((item) => {
+      if (ids.has(item.id)) return false;
+      ids.add(item.id);
+      return true;
+    });
+    if (additions.length) save([...existing, ...additions]);
+    const skipped = imported.length - additions.length;
+    setRestoreMessage(`Imported ${additions.length} applications. Skipped ${skipped} duplicates.`);
   }
 
   function downloadApplications() {
@@ -176,6 +220,15 @@ export default function ApplicationTracker() {
       </form>
 
       <h2>Saved applications</h2>
+      <label htmlFor="restore-applications">Restore from a EuroCareer JSON backup</label>{' '}
+      <input
+        id="restore-applications"
+        type="file"
+        accept=".json,application/json"
+        disabled={applications === null}
+        onChange={restoreApplications}
+      />
+      {restoreMessage && <p role="status">{restoreMessage}</p>}
       {applications === null && <p role="status">Loading applications…</p>}
       {applications?.length === 0 && <p>No applications saved yet.</p>}
       {!!applications?.length && (
