@@ -3,20 +3,23 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { readApplications, statuses, type Application } from './application-tracker/application-storage';
+import type { accountApplications } from './application-tracker/account-storage';
 import { calendarDate } from '../lib/jobs/follow-up-calendar';
 
-export default function CareerDashboard() {
-  const [applications, setApplications] = useState<Application[] | null>(null);
+export default function CareerDashboard({ source }: { source: Awaited<ReturnType<typeof accountApplications>> }) {
+  const [browserApplications, setApplications] = useState<Application[] | null>(null);
   const [readError, setReadError] = useState(false);
 
   useEffect(() => {
+    if (source.mode !== 'browser') return;
     try {
       setApplications(readApplications());
     } catch {
       setReadError(true);
     }
-  }, []);
+  }, [source.mode]);
 
+  const applications = source.mode === 'account' ? source.applications : browserApplications;
   const date = new Date();
   const today = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
     .map((part, index) => String(part).padStart(index === 0 ? 4 : 2, '0'))
@@ -31,7 +34,8 @@ export default function CareerDashboard() {
   return (
     <section aria-labelledby="career-dashboard">
       <h2 id="career-dashboard">Career dashboard</h2>
-      {readError ? <p role="alert">Saved applications could not be read from this browser.</p> :
+      {source.mode === 'signed-out' ? <p><Link href="/sign-in">Sign in</Link> to see your application activity.</p> :
+        source.mode === 'error' || readError ? <p role="alert">Saved applications could not be loaded.</p> :
         applications === null ? <p>Loading application activity…</p> :
         applications.length === 0 ? <p><Link href="/application-tracker#add-application">Save your first application</Link> to see your pipeline and follow-ups here.</p> :
         <>
