@@ -27,3 +27,13 @@ Use a dedicated EuroCareer Supabase project. Copy `.env.example` to `.env.local`
 Start the app at the configured origin and open `/account`. A signed-out visitor should land at `/sign-in`. Sign in with GitHub, refresh to check the session, then sign out and confirm `/account` requires sign-in again. The existing public pages can build and run without Auth settings.
 
 Run `node scripts/smoke-auth.mjs http://localhost:3001 configured` against a deployment with Auth settings. Use `unconfigured` in a credential-free development build. The script covers public page access, the protected account redirect, and an OAuth callback without a code. Complete the browser sign-in, refresh, and sign-out steps above to verify the real GitHub flow.
+
+## Local account data isolation check
+
+Apply the files in `supabase/migrations` to a local Supabase project. Run the two-user isolation check as the local database administrator.
+
+```sh
+psql "$LOCAL_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/account_data_isolation.sql
+```
+
+The test inserts two local test users, switches to the authenticated and anonymous database roles, and rolls back its rows. SQL migrations are the source of truth for database policies and constraints. The Drizzle mappings in `lib/db/schema.ts` provide application types.
