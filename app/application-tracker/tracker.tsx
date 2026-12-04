@@ -49,6 +49,7 @@ export default function ApplicationTracker() {
   }, [editingId]);
 
   const [search, setSearch] = useState('');
+  const [dueOnly, setDueOnly] = useState(false);
   const [statusFilter, setStatusFilter] = useState('');
 
   useEffect(() => {
@@ -103,6 +104,7 @@ export default function ApplicationTracker() {
     save([{ id: crypto.randomUUID(), role, employer, status: 'Saved', listingUrl, nextAction, followUpDate }, ...applications]);
     setListingError(false);
     form.reset();
+    setDueOnly(false);
     setSearch('');
     setStatusFilter('');
   }
@@ -120,10 +122,23 @@ export default function ApplicationTracker() {
   }
 
   const query = search.trim().toLowerCase();
-  const matchingApplications = applications?.filter(({ role, employer, status }) =>
+  const now = new Date();
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map((part, index) => String(part).padStart(index === 0 ? 4 : 2, '0'))
+    .join('-');
+  const matchingApplications = applications?.filter(({ role, employer, status, followUpDate }) =>
+    (!dueOnly || (
+      status !== 'Closed' &&
+      typeof followUpDate === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(followUpDate) &&
+      followUpDate <= today
+    )) &&
     (statusFilter === '' || status === statusFilter) &&
     (role.toLowerCase().includes(query) || employer.toLowerCase().includes(query)),
   ) ?? [];
+  if (dueOnly) {
+    matchingApplications.sort((a, b) => (a.followUpDate ?? '').localeCompare(b.followUpDate ?? ''));
+  }
 
   return (
     <>
@@ -173,11 +188,15 @@ export default function ApplicationTracker() {
             <select id="filter-application-status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
               <option value="">All statuses</option>
               {statuses.map((status) => <option key={status}>{status}</option>)}
-            </select>
+            </select>{' '}
+            <label>
+              <input type="checkbox" checked={dueOnly} onChange={(event) => setDueOnly(event.currentTarget.checked)} />
+              Follow-ups due today or overdue
+            </label>
           </div>
           <p role="status">{matchingApplications.length} of {applications.length} applications shown</p>
           {matchingApplications.length === 0 && (
-            <button type="button" onClick={() => { setSearch(''); setStatusFilter(''); }}>Clear filters</button>
+            <button type="button" onClick={() => { setSearch(''); setStatusFilter(''); setDueOnly(false); }}>Clear filters</button>
           )}
         </>
       )}
