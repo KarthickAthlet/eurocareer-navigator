@@ -34,7 +34,8 @@ export default function Home() {
       </nav>
       <h1>EuroCareer Navigator</h1>
       <p>Explore career opportunities across Europe.</p>
-      <Link href="/jobs">Explore jobs</Link>
+      <Link href="/jobs">Explore jobs</Link>{' · '}
+      <Link href="/account">Account</Link>
 
       <section aria-labelledby="who-it-helps">
         <h2 id="who-it-helps">Who it helps</h2>
