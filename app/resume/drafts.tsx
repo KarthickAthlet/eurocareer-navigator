@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { maxResumeLength, normalizeResumeText, resumeFilename } from './text-file';
 import { decodeDrafts, resumeStorageKey, type ResumeDraft } from './storage';
 
 export default function ResumeDrafts() {
   const [drafts, setDrafts] = useState<ResumeDraft[] | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
+  const textInput = useRef<HTMLTextAreaElement>(null);
   const [loadError, setLoadError] = useState(false);
   const selected = drafts?.find((draft) => draft.id === editingId);
 
@@ -50,6 +52,36 @@ export default function ResumeDrafts() {
     }
   }
 
+  async function importText(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    const target = textInput.current;
+    if (!file || !target) return;
+    if (!file.name.toLowerCase().endsWith('.txt') || file.size > maxResumeLength * 4 + 3) {
+      setMessage('Choose a UTF-8 .txt file with no more than 30,000 characters.');
+      return;
+    }
+    const before = target.value;
+    try {
+      const text = normalizeResumeText(await file.text());
+      if (textInput.current !== target || target.value !== before) return;
+      target.value = text;
+      target.focus();
+      setMessage('Text loaded into the editor. Review it before saving the draft.');
+    } catch {
+      setMessage('Could not read this file as résumé text.');
+    }
+  }
+
+  function download(draft: ResumeDraft) {
+    const url = URL.createObjectURL(new Blob([draft.text], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = resumeFilename(draft.title);
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   if (loadError) return <p role="alert">Résumé drafts could not be loaded. Reload the page to try again.</p>;
   if (!drafts) return <p>Loading résumé drafts…</p>;
 
@@ -60,8 +92,10 @@ export default function ResumeDrafts() {
           <legend>{selected ? 'Edit draft' : 'New draft'}</legend>
           <p><label htmlFor="draft-title">Draft name</label><br />
             <input id="draft-title" name="title" defaultValue={selected?.title} maxLength={120} required /></p>
+          <p><label htmlFor="draft-file">Replace the editor text with a .txt file (optional)</label><br />
+            <input type="file" id="draft-file" accept=".txt,text/plain" onChange={importText} /></p>
           <p><label htmlFor="draft-text">Résumé text</label><br />
-            <textarea id="draft-text" name="text" defaultValue={selected?.text} maxLength={30000} rows={12} required /></p>
+            <textarea ref={textInput} id="draft-text" name="text" defaultValue={selected?.text} maxLength={maxResumeLength} rows={12} required /></p>
           <button type="submit">Save draft</button>{' '}
           {selected && <button type="button" onClick={() => setEditingId(null)}>Cancel edit</button>}
         </fieldset>
@@ -74,6 +108,7 @@ export default function ResumeDrafts() {
             <li key={draft.id}>
               <strong>{draft.title}</strong>{' '}
               <button type="button" aria-label={`Edit ${draft.title}`} onClick={() => setEditingId(draft.id)}>Edit</button>{' '}
+              <button type="button" aria-label={`Download ${draft.title}`} onClick={() => download(draft)}>Download .txt</button>{' '}
               <button type="button" aria-label={`Remove ${draft.title}`} onClick={() => {
                 if (persist(drafts.filter((item) => item.id !== draft.id), 'Résumé draft removed.') && selected?.id === draft.id) {
                   setEditingId(null);
