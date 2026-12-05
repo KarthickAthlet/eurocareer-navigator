@@ -7,6 +7,7 @@ import { readApplications, type Application } from '../application-tracker/appli
 export default function FollowUpAgenda({ initialApplications }: { initialApplications: Application[] | null }) {
   const [agenda, setAgenda] = useState<{ applications: Application[]; today: string } | null>(null);
   const [error, setError] = useState(false);
+  const [dueOnly, setDueOnly] = useState(false);
 
   useEffect(() => {
     try {
@@ -25,18 +26,32 @@ export default function FollowUpAgenda({ initialApplications }: { initialApplica
   const groups = groupFollowUps(agenda.applications, agenda.today);
   if (!groups.length) return <p>No open applications have a follow-up date.</p>;
 
-  return groups.map(({ label, entries }) => (
-    <section key={label} aria-label={label}>
-      <h2>{label}</h2>
-      <ul>
-        {entries.map(({ application }) => (
-          <li key={application.id}>
-            <strong>{application.role}</strong> at {application.employer}{' · '}
-            <time dateTime={application.followUpDate}>{application.followUpDate}</time>
-            {typeof application.nextAction === 'string' && application.nextAction && <p>{application.nextAction}</p>}
-          </li>
+  const visible = dueOnly ? groups.filter(({ label }) => label !== 'Upcoming') : groups;
+
+  return (
+    <>
+      <p>
+        <label>
+          <input type="checkbox" checked={dueOnly} onChange={(event) => setDueOnly(event.target.checked)} />{' '}
+          Show only overdue and due today
+        </label>
+      </p>
+      {visible.length === 0 && <p role="status">Nothing is due today or overdue.</p>}
+      {visible.map(({ label, entries }) => (
+        <section key={label} aria-label={label}>
+          <h2>{label}</h2>
+          <ul>
+            {entries.map(({ application }) => (
+              <li key={application.id}>
+                <strong>{application.role}</strong> at {application.employer}{' · '}
+                <time dateTime={application.followUpDate}>{application.followUpDate}</time>
+                {application.location && <p>Location: {application.location}</p>}
+                {typeof application.nextAction === 'string' && application.nextAction && <p>{application.nextAction}</p>}
+              </li>
         ))}
       </ul>
     </section>
-  ));
+      ))}
+    </>
+  );
 }
