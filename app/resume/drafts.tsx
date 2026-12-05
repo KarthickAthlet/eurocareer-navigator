@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import SkillReviewPanel from './skill-review-panel';
 import { maxResumeLength, normalizeResumeText, resumeFilename } from './text-file';
 import { decodeDrafts, resumeStorageKey, type ResumeDraft } from './storage';
 
 export default function ResumeDrafts() {
   const [drafts, setDrafts] = useState<ResumeDraft[] | null>(null);
+  const [draftRevision, setDraftRevision] = useState(0);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const textInput = useRef<HTMLTextAreaElement>(null);
@@ -24,6 +26,7 @@ export default function ResumeDrafts() {
     try {
       localStorage.setItem(resumeStorageKey, JSON.stringify(next));
       setDrafts(next);
+      setDraftRevision((revision) => revision + 1);
       setMessage(confirmation);
       return true;
     } catch {
@@ -118,6 +121,7 @@ export default function ResumeDrafts() {
           ))}
         </ul>
       )}
+      <SkillReviewPanel key={draftRevision} drafts={drafts} />
     </>
   );
 }
