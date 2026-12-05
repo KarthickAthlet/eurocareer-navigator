@@ -43,6 +43,8 @@ function editableValues(record: Application) {
     employer: record.employer.trim(),
     ...(record.interviewDate === undefined ? {} : { interview_date: record.interviewDate }),
     ...(record.interviewNotes === undefined ? {} : { interview_notes: record.interviewNotes }),
+    ...(record.resumeVersion === undefined ? {} : { resume_version: record.resumeVersion }),
+    ...(record.applicationAnswers === undefined ? {} : { application_answers: record.applicationAnswers }),
     ...(record.location === undefined ? {} : { location: record.location.trim() || null }),
     listing_url: record.listingUrl ?? null,
     next_action: record.nextAction ?? null,

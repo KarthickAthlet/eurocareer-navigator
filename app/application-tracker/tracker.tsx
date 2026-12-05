@@ -12,12 +12,13 @@ import { calendarDate, followUpCalendar } from '../../lib/jobs/follow-up-calenda
 import { listingLink, parseApplicationBackup } from './backup';
 import { readApplications, statuses, writeApplications, type Application } from './application-storage';
 
-export default function ApplicationTracker({ initialApplications, listingDraft, locationAvailable, activityAvailable, interviewAvailable }: {
+export default function ApplicationTracker({ initialApplications, listingDraft, locationAvailable, activityAvailable, interviewAvailable, materialsAvailable }: {
   initialApplications: Application[] | null;
   listingDraft: ListingDraft | null;
   locationAvailable: boolean;
   activityAvailable: boolean;
   interviewAvailable: boolean;
+  materialsAvailable: boolean;
 }) {
   const [draft, setDraft] = useState(listingDraft);
 
@@ -150,7 +151,11 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
     } : {};
 
     if (editing) {
-      const record = { ...editing, ...interview, role, employer, location, listingUrl, nextAction, followUpDate };
+      const materials = materialsAvailable ? {
+        resumeVersion: String(fields.get('resume-version') ?? '').trim() || null,
+        applicationAnswers: String(fields.get('application-answers') ?? '').trim() || null,
+      } : {};
+      const record = { ...editing, ...interview, ...materials, role, employer, location, listingUrl, nextAction, followUpDate };
       if (await save(applications.map((item) => item.id === editing.id ? record : item), { type: 'edit', record }) === null) return;
       returnFocusId.current = editing.id;
       setEditingId(null);
@@ -291,6 +296,15 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
           <input id="next-action" name="next-action" maxLength={160} defaultValue={editing?.nextAction} />{' '}
           <label htmlFor="follow-up-date">Follow-up date (optional)</label>{' '}
           <input id="follow-up-date" name="follow-up-date" type="date" defaultValue={editing?.followUpDate} />{' '}
+          {materialsAvailable && editing && (
+            <fieldset>
+              <legend>Application materials</legend>
+              <label htmlFor="resume-version">Résumé version used</label>{' '}
+              <input id="resume-version" name="resume-version" maxLength={120} defaultValue={editing.resumeVersion ?? undefined} />{' '}
+              <label htmlFor="application-answers">Answers to reuse and notes</label>{' '}
+              <textarea id="application-answers" name="application-answers" maxLength={8000} defaultValue={editing.applicationAnswers ?? undefined} />
+            </fieldset>
+          )}
           {interviewAvailable && editing && (
             <fieldset>
               <legend>Interview preparation</legend>
@@ -390,6 +404,13 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                     {statuses.map((status) => <option key={status}>{status}</option>)}
                   </select>
                 </label>{' '}
+                {(application.resumeVersion || application.applicationAnswers) && (
+                  <details>
+                    <summary>Application materials</summary>
+                    {application.resumeVersion && <p>Résumé version: {application.resumeVersion}</p>}
+                    {application.applicationAnswers && <p className={styles.interviewNotes}>{application.applicationAnswers}</p>}
+                  </details>
+                )}
                 {(application.interviewDate || application.interviewNotes) && (
                   <details>
                     <summary>Interview preparation</summary>

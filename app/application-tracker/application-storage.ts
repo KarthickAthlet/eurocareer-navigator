@@ -14,6 +14,8 @@ export type Application = {
   activity?: ActivityEvent[];
   interviewDate?: string | null;
   interviewNotes?: string | null;
+  resumeVersion?: string | null;
+  applicationAnswers?: string | null;
   listingUrl?: string;
   nextAction?: string;
   followUpDate?: string;
@@ -29,6 +31,8 @@ export function isApplication(value: unknown): value is Application {
     (item.activity === undefined || (Array.isArray(item.activity) && item.activity.length <= 200 && item.activity.every(isActivityEvent))) &&
     (item.interviewDate == null || (typeof item.interviewDate === 'string' && calendarDate(item.interviewDate) !== null)) &&
     (item.interviewNotes == null || (typeof item.interviewNotes === 'string' && item.interviewNotes.length <= 4000)) &&
+    (item.resumeVersion == null || (typeof item.resumeVersion === 'string' && item.resumeVersion.length <= 120)) &&
+    (item.applicationAnswers == null || (typeof item.applicationAnswers === 'string' && item.applicationAnswers.length <= 8000)) &&
     statuses.some((status) => status === item.status);
 }
 

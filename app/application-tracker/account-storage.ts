@@ -15,7 +15,9 @@ export async function accountApplications() {
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
     .order('id');
-  const withInterview = await load(`${columns},location,activity,interview_date,interview_notes` as const);
+  const withMaterials = await load(`${columns},location,activity,interview_date,interview_notes,resume_version,application_answers` as const);
+  const materialsAvailable = withMaterials.error === null;
+  const withInterview = materialsAvailable ? withMaterials : await load(`${columns},location,activity,interview_date,interview_notes` as const);
   const interviewAvailable = withInterview.error === null;
   const withActivity = interviewAvailable ? withInterview : await load(`${columns},location,activity` as const);
   const activityAvailable = withActivity.error === null;
@@ -26,6 +28,8 @@ export async function accountApplications() {
 
   const applications: Application[] = data.map((row) => ({
     id: row.id,
+    resumeVersion: 'resume_version' in row && typeof row.resume_version === 'string' ? row.resume_version : undefined,
+    applicationAnswers: 'application_answers' in row && typeof row.application_answers === 'string' ? row.application_answers : undefined,
     interviewDate: 'interview_date' in row && typeof row.interview_date === 'string' ? row.interview_date : undefined,
     interviewNotes: 'interview_notes' in row && typeof row.interview_notes === 'string' ? row.interview_notes : undefined,
     activity: 'activity' in row ? readActivity(row.activity) : undefined,
@@ -37,5 +41,5 @@ export async function accountApplications() {
     nextAction: row.next_action ?? undefined,
     followUpDate: row.follow_up_date ?? undefined,
   }));
-  return { mode: 'account' as const, applications, locationAvailable, activityAvailable, interviewAvailable };
+  return { mode: 'account' as const, applications, locationAvailable, activityAvailable, interviewAvailable, materialsAvailable };
 }
