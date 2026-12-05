@@ -12,10 +12,6 @@ const groups = [
     { href: '/profile', label: 'Candidate profile' },
     { href: '/recruiters', label: 'Recruiter contacts' },
   ] },
-  { name: 'Relocation', links: [
-    { href: '/work-permits', label: 'Work permit research' },
-    { href: '/relocation-checklist', label: 'Relocation checklist' },
-  ] },
   { name: 'Preparation', links: [
     { href: '/resume', label: 'Résumé drafts' },
     { href: '/interview-prep', label: 'Interview practice' },
