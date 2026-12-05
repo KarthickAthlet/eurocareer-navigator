@@ -13,6 +13,7 @@ const groups = [
     { href: '/recruiters', label: 'Recruiter contacts' },
   ] },
   { name: 'Preparation', links: [
+    { href: '/resume', label: 'Résumé drafts' },
     { href: '/interview-prep', label: 'Interview practice' },
     { href: '/skill-roadmap', label: 'Skill roadmap' },
   ] },
