@@ -31,3 +31,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.interviewNotes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

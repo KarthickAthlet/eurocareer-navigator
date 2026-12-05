@@ -1,5 +1,7 @@
 import { isActivityEvent, type ActivityEvent } from './activity';
 
+import { calendarDate } from '../../lib/jobs/follow-up-calendar';
+
 const storageKey = 'eurocareer.applications';
 export const statuses = ['Saved', 'Applied', 'Interviewing', 'Offer', 'Closed'] as const;
 type Status = (typeof statuses)[number];
@@ -10,6 +12,8 @@ export type Application = {
   status: Status;
   location?: string;
   activity?: ActivityEvent[];
+  interviewDate?: string | null;
+  interviewNotes?: string | null;
   listingUrl?: string;
   nextAction?: string;
   followUpDate?: string;
@@ -23,6 +27,8 @@ export function isApplication(value: unknown): value is Application {
     typeof item.employer === 'string' &&
     (item.location === undefined || (typeof item.location === 'string' && item.location.length <= 120)) &&
     (item.activity === undefined || (Array.isArray(item.activity) && item.activity.length <= 200 && item.activity.every(isActivityEvent))) &&
+    (item.interviewDate == null || (typeof item.interviewDate === 'string' && calendarDate(item.interviewDate) !== null)) &&
+    (item.interviewNotes == null || (typeof item.interviewNotes === 'string' && item.interviewNotes.length <= 4000)) &&
     statuses.some((status) => status === item.status);
 }
 

@@ -34,6 +34,7 @@ export default async function ApplicationTrackerPage({ searchParams }: {
           : <ApplicationTracker
               key={draft?.sourceId ?? 'tracker'}
               listingDraft={draft}
+              interviewAvailable={source.mode !== 'account' || source.interviewAvailable}
               activityAvailable={source.mode !== 'account' || source.activityAvailable}
               locationAvailable={source.mode !== 'account' || source.locationAvailable}
               initialApplications={source.mode === 'account' ? source.applications : null}

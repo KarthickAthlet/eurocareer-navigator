@@ -30,11 +30,12 @@ function isBackupApplication(value: unknown): value is Application {
       (typeof value.followUpDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.followUpDate)));
 }
 
-export default function ApplicationTracker({ initialApplications, listingDraft, locationAvailable, activityAvailable }: {
+export default function ApplicationTracker({ initialApplications, listingDraft, locationAvailable, activityAvailable, interviewAvailable }: {
   initialApplications: Application[] | null;
   listingDraft: ListingDraft | null;
   locationAvailable: boolean;
   activityAvailable: boolean;
+  interviewAvailable: boolean;
 }) {
   const [draft, setDraft] = useState(listingDraft);
   const accountMode = initialApplications !== null;
@@ -153,9 +154,13 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
     const location = locationAvailable ? String(fields.get('location') ?? '').trim() : undefined;
     const nextAction = String(fields.get('next-action') ?? '').trim() || undefined;
     const followUpDate = String(fields.get('follow-up-date') ?? '') || undefined;
+    const interview = interviewAvailable && editing ? {
+      interviewDate: String(fields.get('interview-date') ?? '') || null,
+      interviewNotes: String(fields.get('interview-notes') ?? '').trim() || null,
+    } : {};
 
     if (editing) {
-      const record = { ...editing, role, employer, location, listingUrl, nextAction, followUpDate };
+      const record = { ...editing, ...interview, role, employer, location, listingUrl, nextAction, followUpDate };
       if (await save(applications.map((item) => item.id === editing.id ? record : item), { type: 'edit', record }) === null) return;
       returnFocusId.current = editing.id;
       setEditingId(null);
@@ -297,6 +302,15 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
           <input id="next-action" name="next-action" maxLength={160} defaultValue={editing?.nextAction} />{' '}
           <label htmlFor="follow-up-date">Follow-up date (optional)</label>{' '}
           <input id="follow-up-date" name="follow-up-date" type="date" defaultValue={editing?.followUpDate} />{' '}
+          {interviewAvailable && editing && (
+            <fieldset>
+              <legend>Interview preparation</legend>
+              <label htmlFor="interview-date">Interview date</label>{' '}
+              <input id="interview-date" name="interview-date" type="date" defaultValue={editing.interviewDate ?? undefined} />{' '}
+              <label htmlFor="interview-notes">Preparation notes and questions</label>{' '}
+              <textarea id="interview-notes" name="interview-notes" maxLength={4000} defaultValue={editing.interviewNotes ?? undefined} />
+            </fieldset>
+          )}
           <div className={styles.actions}>
             <button type="submit">{editing ? "Save changes" : "Add application"}</button>
             {editing && <button type="button" onClick={() => {
@@ -387,6 +401,13 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                     {statuses.map((status) => <option key={status}>{status}</option>)}
                   </select>
                 </label>{' '}
+                {(application.interviewDate || application.interviewNotes) && (
+                  <details>
+                    <summary>Interview preparation</summary>
+                    {application.interviewDate && <p>Interview on <time dateTime={application.interviewDate}>{application.interviewDate}</time></p>}
+                    {application.interviewNotes && <p className={styles.interviewNotes}>{application.interviewNotes}</p>}
+                  </details>
+                )}
                 {activityAvailable && (
                   <details>
                     <summary>Application activity</summary>
