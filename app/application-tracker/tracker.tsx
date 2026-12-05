@@ -41,7 +41,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft }
   const [accountError, setAccountError] = useState('');
   const [restoreMessage, setRestoreMessage] = useState('');
   const [storageError, setStorageError] = useState(false);
-  const [listingError, setListingError] = useState(false);
+  const [listingError, setListingError] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const roleInputRef = useRef<HTMLInputElement>(null);
   const savedHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -124,7 +124,12 @@ export default function ApplicationTracker({ initialApplications, listingDraft }
     const enteredUrl = String(fields.get('listing-url') ?? '').trim();
     const listingUrl = listingLink(enteredUrl);
     if (enteredUrl && !listingUrl) {
-      setListingError(true);
+      setListingError('Enter a full job listing URL beginning with https:// or http://.');
+      return;
+    }
+
+    if (!editing && listingUrl && applications.some((item) => listingLink(item.listingUrl) === listingUrl)) {
+      setListingError('This job link is already in your tracker. Update the saved application below.');
       return;
     }
 
@@ -136,13 +141,13 @@ export default function ApplicationTracker({ initialApplications, listingDraft }
       if (await save(applications.map((item) => item.id === editing.id ? record : item), { type: 'edit', record }) === null) return;
       returnFocusId.current = editing.id;
       setEditingId(null);
-      setListingError(false);
+      setListingError('');
       return;
     }
 
     const record: Application = { id: crypto.randomUUID(), role, employer, status: 'Saved', listingUrl, nextAction, followUpDate };
     if (await save([record, ...applications], { type: 'add', records: [record] }) === null) return;
-    setListingError(false);
+    setListingError('');
     form.reset();
     setDraft(null);
     setDueOnly(false);
@@ -246,10 +251,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft }
       <form key={editing?.id ?? draft?.sourceId ?? "add"} onSubmit={submitApplication}>
         <fieldset className={styles.fields} disabled={applications === null || pending}>
           <legend>{editing ? "Edit application" : "Add an application"}</legend>
-          <label htmlFor="role">Job title</label>{' '}
-          <input ref={roleInputRef} id="role" name="role" defaultValue={editing ? editing.role : draft?.role} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
-          <label htmlFor="employer">Employer</label>{' '}
-          <input id="employer" name="employer" defaultValue={editing ? editing.employer : draft?.employer} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
+          {!editing && !draft && <p>Paste a link to the original job posting, then add the job title and employer. You can also save a role without a link.</p>}
           <label htmlFor="listing-url">Job listing URL (optional)</label>{' '}
           <input
             id="listing-url"
@@ -257,10 +259,14 @@ export default function ApplicationTracker({ initialApplications, listingDraft }
             defaultValue={listingLink(editing ? editing.listingUrl : draft?.listingUrl)}
             type="url"
             maxLength={2048}
-            aria-invalid={listingError || undefined}
+            aria-invalid={Boolean(listingError) || undefined}
             aria-describedby={listingError ? 'listing-url-error' : undefined}
-            onChange={() => setListingError(false)}
+            onChange={() => setListingError('')}
           />{' '}
+          <label htmlFor="role">Job title</label>{' '}
+          <input ref={roleInputRef} id="role" name="role" defaultValue={editing ? editing.role : draft?.role} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
+          <label htmlFor="employer">Employer</label>{' '}
+          <input id="employer" name="employer" defaultValue={editing ? editing.employer : draft?.employer} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
           <label htmlFor="next-action">Next action (optional)</label>{' '}
           <input id="next-action" name="next-action" maxLength={160} defaultValue={editing?.nextAction} />{' '}
           <label htmlFor="follow-up-date">Follow-up date (optional)</label>{' '}
@@ -270,10 +276,10 @@ export default function ApplicationTracker({ initialApplications, listingDraft }
             {editing && <button type="button" onClick={() => {
               returnFocusId.current = editing.id;
               setEditingId(null);
-              setListingError(false);
+              setListingError('');
             }}>Cancel</button>}
           </div>
-          {listingError && <p id="listing-url-error" role="alert">Enter a full job listing URL beginning with https:// or http://.</p>}
+          {listingError && <p id="listing-url-error" role="alert">{listingError}</p>}
         </fieldset>
       </form>
 
@@ -350,7 +356,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft }
                     disabled={pending || editing?.id === application.id}
                     onClick={() => {
                       setEditingId(application.id);
-                      setListingError(false);
+                      setListingError('');
                     }}
                   >
                     Edit
@@ -363,7 +369,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft }
                       if (await save(applications.filter((item) => item.id !== application.id), { type: 'remove', id: application.id }) === null) return;
                       if (editing?.id === application.id) {
                         setEditingId(null);
-                        setListingError(false);
+                        setListingError('');
                       }
                       savedHeadingRef.current?.focus();
                     }}

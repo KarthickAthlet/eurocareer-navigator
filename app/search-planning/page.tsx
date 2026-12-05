@@ -15,6 +15,7 @@ export default function Page() {
         <li>{"Set aside time to review new postings and follow up."}</li>
         <li>{"Revisit your shortlist based on the responses you receive."}</li>
       </ul>
+      <p><Link href="/application-tracker#add-application">Save a job from a link</Link></p>
       <SavedSearches />
     </main>
   );
