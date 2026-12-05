@@ -14,6 +14,7 @@ export default function Page() {
         <li>{"Treat silence as unknown and keep a link to the original posting."}</li>
         <li>{"Ask the recruiter to confirm whether sponsorship is available for the specific role."}</li>
       </ul>
+      <p><Link href="/work-permits">Research official work permit routes</Link></p>
     </main>
   );
 }
