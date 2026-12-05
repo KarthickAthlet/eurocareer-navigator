@@ -28,9 +28,10 @@ function isBackupApplication(value: unknown): value is Application {
       (typeof value.followUpDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.followUpDate)));
 }
 
-export default function ApplicationTracker({ initialApplications, listingDraft }: {
+export default function ApplicationTracker({ initialApplications, listingDraft, locationAvailable }: {
   initialApplications: Application[] | null;
   listingDraft: ListingDraft | null;
+  locationAvailable: boolean;
 }) {
   const [draft, setDraft] = useState(listingDraft);
   const accountMode = initialApplications !== null;
@@ -133,11 +134,12 @@ export default function ApplicationTracker({ initialApplications, listingDraft }
       return;
     }
 
+    const location = locationAvailable ? String(fields.get('location') ?? '').trim() : undefined;
     const nextAction = String(fields.get('next-action') ?? '').trim() || undefined;
     const followUpDate = String(fields.get('follow-up-date') ?? '') || undefined;
 
     if (editing) {
-      const record = { ...editing, role, employer, listingUrl, nextAction, followUpDate };
+      const record = { ...editing, role, employer, location, listingUrl, nextAction, followUpDate };
       if (await save(applications.map((item) => item.id === editing.id ? record : item), { type: 'edit', record }) === null) return;
       returnFocusId.current = editing.id;
       setEditingId(null);
@@ -145,7 +147,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft }
       return;
     }
 
-    const record: Application = { id: crypto.randomUUID(), role, employer, status: 'Saved', listingUrl, nextAction, followUpDate };
+    const record: Application = { id: crypto.randomUUID(), role, employer, status: 'Saved', location: location || undefined, listingUrl, nextAction, followUpDate };
     if (await save([record, ...applications], { type: 'add', records: [record] }) === null) return;
     setListingError('');
     form.reset();
@@ -222,7 +224,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft }
   const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
     .map((part, index) => String(part).padStart(index === 0 ? 4 : 2, '0'))
     .join('-');
-  const matchingApplications = applications?.filter(({ role, employer, status, followUpDate }) =>
+  const matchingApplications = applications?.filter(({ role, employer, location, status, followUpDate }) =>
     (!dueOnly || (
       status !== 'Closed' &&
       typeof followUpDate === 'string' &&
@@ -230,7 +232,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft }
       followUpDate <= today
     )) &&
     (statusFilter === '' || status === statusFilter) &&
-    (role.toLowerCase().includes(query) || employer.toLowerCase().includes(query)),
+    (role.toLowerCase().includes(query) || employer.toLowerCase().includes(query) || (location ?? '').toLowerCase().includes(query)),
   ) ?? [];
   if (dueOnly) {
     matchingApplications.sort((a, b) => (a.followUpDate ?? '').localeCompare(b.followUpDate ?? ''));
@@ -267,6 +269,10 @@ export default function ApplicationTracker({ initialApplications, listingDraft }
           <input ref={roleInputRef} id="role" name="role" defaultValue={editing ? editing.role : draft?.role} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
           <label htmlFor="employer">Employer</label>{' '}
           <input id="employer" name="employer" defaultValue={editing ? editing.employer : draft?.employer} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
+          {locationAvailable && (<>
+            <label htmlFor="application-location">Location (optional)</label>{' '}
+            <input id="application-location" name="location" maxLength={120} defaultValue={editing?.location} />{' '}
+          </>)}
           <label htmlFor="next-action">Next action (optional)</label>{' '}
           <input id="next-action" name="next-action" maxLength={160} defaultValue={editing?.nextAction} />{' '}
           <label htmlFor="follow-up-date">Follow-up date (optional)</label>{' '}
@@ -302,7 +308,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft }
             <button type="button" onClick={downloadFollowUps}>Export open follow-ups (.ics)</button>
           )}
           <div>
-            <label htmlFor="search-applications">Search by job title or employer</label>{' '}
+            <label htmlFor="search-applications">Search by job title, employer, or location</label>{' '}
             <input id="search-applications" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
             <label htmlFor="filter-application-status">Filter by status</label>{' '}
             <select id="filter-application-status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
@@ -327,6 +333,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft }
             return (
               <li key={application.id}>
                 <strong>{application.role}</strong> at {application.employer}{' '}
+                {application.location && <span>· {application.location}{' '}</span>}
                 {url && <><a href={url} aria-label={`Open job listing for ${application.role} at ${application.employer}`}>Open job listing</a>{' '}</>}
                 {typeof application.nextAction === 'string' && application.nextAction && (
                   <p>Next action: {application.nextAction}</p>

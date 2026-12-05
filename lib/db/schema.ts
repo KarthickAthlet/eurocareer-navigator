@@ -24,6 +24,7 @@ export const jobApplications = pgTable('job_applications', {
   role: text('role').notNull(),
   employer: text('employer').notNull(),
   status: text('status', { enum: ['Saved', 'Applied', 'Interviewing', 'Offer', 'Closed'] }).notNull().default('Saved'),
+  location: text('location'),
   listingUrl: text('listing_url'),
   nextAction: text('next_action'),
   followUpDate: date('follow_up_date'),

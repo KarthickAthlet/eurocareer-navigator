@@ -6,6 +6,7 @@ export type Application = {
   role: string;
   employer: string;
   status: Status;
+  location?: string;
   listingUrl?: string;
   nextAction?: string;
   followUpDate?: string;
@@ -17,6 +18,7 @@ export function isApplication(value: unknown): value is Application {
   return typeof item.id === 'string' &&
     typeof item.role === 'string' &&
     typeof item.employer === 'string' &&
+    (item.location === undefined || (typeof item.location === 'string' && item.location.length <= 120)) &&
     statuses.some((status) => status === item.status);
 }
 
