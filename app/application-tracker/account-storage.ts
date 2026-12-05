@@ -8,15 +8,20 @@ export async function accountApplications() {
   const { data: { user } } = await client.auth.getUser();
   if (!user) return { mode: 'signed-out' as const };
 
-  const { data, error } = await client.from('job_applications')
-    .select('id,role,employer,status,listing_url,next_action,follow_up_date')
+  const columns = 'id,role,employer,status,listing_url,next_action,follow_up_date';
+  const load = <Selection extends string>(selection: Selection) => client.from('job_applications')
+    .select(selection)
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
     .order('id');
+  const withLocations = await load(`${columns},location` as const);
+  const locationAvailable = withLocations.error?.code !== '42703';
+  const { data, error } = locationAvailable ? withLocations : await load(columns);
   if (error) return { mode: 'error' as const };
 
   const applications: Application[] = data.map((row) => ({
     id: row.id,
+    location: 'location' in row && typeof row.location === 'string' ? row.location : undefined,
     role: row.role,
     employer: row.employer,
     status: row.status,
@@ -24,5 +29,5 @@ export async function accountApplications() {
     nextAction: row.next_action ?? undefined,
     followUpDate: row.follow_up_date ?? undefined,
   }));
-  return { mode: 'account' as const, applications };
+  return { mode: 'account' as const, applications, locationAvailable };
 }

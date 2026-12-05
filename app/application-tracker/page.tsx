@@ -34,6 +34,7 @@ export default async function ApplicationTrackerPage({ searchParams }: {
           : <ApplicationTracker
               key={draft?.sourceId ?? 'tracker'}
               listingDraft={draft}
+              locationAvailable={source.mode !== 'account' || source.locationAvailable}
               initialApplications={source.mode === 'account' ? source.applications : null}
             />}
       </div>
