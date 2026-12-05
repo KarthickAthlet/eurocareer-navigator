@@ -16,6 +16,7 @@ const groups = [
     { href: '/resume', label: 'Résumé drafts' },
     { href: '/interview-prep', label: 'Interview practice' },
     { href: '/skill-roadmap', label: 'Skill roadmap' },
+    { href: '/language-practice', label: 'Language practice' },
   ] },
 ] as const;
 
