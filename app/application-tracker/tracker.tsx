@@ -56,6 +56,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
 
   const [search, setSearch] = useState('');
   const [dueOnly, setDueOnly] = useState(false);
+  const [calendarReminder, setCalendarReminder] = useState(false);
   const [statusFilter, setStatusFilter] = useState('');
   const [sortOrder, setSortOrder] = useState<'default' | 'date' | 'employer'>('default');
 
@@ -226,12 +227,12 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
 
   function downloadFollowUps() {
     if (!applications) return;
-    const calendar = followUpCalendar(applications, new Date());
+    const calendar = followUpCalendar(applications, new Date(), true, calendarReminder);
     if (calendar) downloadFile(calendar, 'text/calendar;charset=utf-8', 'eurocareer-follow-ups.ics');
   }
 
-  const hasCalendarFollowUps = applications?.some(({ status, followUpDate }) =>
-    status !== 'Closed' && calendarDate(followUpDate) !== null,
+  const hasCalendarFollowUps = applications?.some(({ status, followUpDate, interviewDate }) =>
+    status !== 'Closed' && (calendarDate(followUpDate) !== null || calendarDate(interviewDate ?? undefined) !== null),
   );
 
   const query = search.trim().toLowerCase();
@@ -345,7 +346,10 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
             downloadFile('\uFEFF' + applicationsCsv(matchingApplications), 'text/csv;charset=utf-8', 'eurocareer-applications.csv')
           }>Export matching applications (CSV)</button>{' '}
           {hasCalendarFollowUps && (
-            <button type="button" onClick={downloadFollowUps}>Export open follow-ups (.ics)</button>
+            <div>
+              <label><input type="checkbox" checked={calendarReminder} onChange={(event) => setCalendarReminder(event.target.checked)} /> Include a calendar reminder one day before</label>{' '}
+              <button type="button" onClick={downloadFollowUps}>Export follow-ups and interviews (.ics)</button>
+            </div>
           )}
           <div>
             <label htmlFor="search-applications">Search by job title, employer, or location</label>{' '}
