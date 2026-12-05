@@ -2,13 +2,15 @@
 
 import { revalidatePath } from 'next/cache';
 import { serverAuth } from '../../lib/supabase/server';
+import { readActivity, type ActivityEvent } from './activity';
 import { calendarDate } from '../../lib/jobs/follow-up-calendar';
 import { isApplication, statuses, type Application } from './application-storage';
 
 type Change =
   | { type: 'add' | 'import'; records: Application[] }
   | { type: 'edit'; record: Application }
-  | { type: 'status'; id: string; status: Application['status'] }
+  | { type: 'status'; id: string; status: Application['status']; includeActivity?: boolean }
+  | { type: 'reply'; id: string }
   | { type: 'remove'; id: string };
 
 function validId(value: unknown) {
@@ -46,7 +48,7 @@ function editableValues(record: Application) {
   };
 }
 
-export async function changeAccountApplications(change: Change): Promise<{ ids: string[] } | { error: string }> {
+export async function changeAccountApplications(change: Change): Promise<{ ids: string[]; activity?: ActivityEvent[] } | { error: string }> {
   const client = await serverAuth({ writable: true });
   const user = client && (await client.auth.getUser()).data.user;
   if (!client || !user) return { error: 'Sign in again to save your applications.' };
@@ -62,6 +64,7 @@ export async function changeAccountApplications(change: Change): Promise<{ ids: 
     const rows = [...new Map(change.records.map((record) => [record.id.toLowerCase(), record])).values()]
       .map((record) => ({
         ...editableValues(record), id: record.id, status: record.status, user_id: user.id,
+        ...(record.activity === undefined ? {} : { activity: record.activity }),
       }));
     const { data, error } = await (change.type === 'import'
       ? table.upsert(rows, { onConflict: 'user_id,id', ignoreDuplicates: true })
@@ -84,11 +87,20 @@ export async function changeAccountApplications(change: Change): Promise<{ ids: 
       if (!statuses.some((status) => status === change.status)) return { error: 'Invalid application status.' };
       mutation = table.update({ status: change.status });
       break;
+    case 'reply':
+      mutation = table.update({ last_reply_at: new Date().toISOString() });
+      break;
     case 'remove':
       mutation = table.delete();
       break;
     default:
       return { error: 'Invalid tracker change.' };
+  }
+  if (change.type === 'reply' || (change.type === 'status' && change.includeActivity)) {
+    const { data, error } = await mutation.eq('user_id', user.id).eq('id', id).select('id,activity').maybeSingle();
+    if (error || !data) return { error: 'This activity could not be recorded. Reload the tracker and try again.' };
+    revalidatePath('/');
+    return { ids: [data.id], activity: readActivity(data.activity) };
   }
   const { data, error } = await mutation.eq('user_id', user.id).eq('id', id).select('id');
   if (error || !data.length) return { error: 'This application could not be changed. Reload the tracker and try again.' };
