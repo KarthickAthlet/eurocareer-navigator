@@ -1,5 +1,6 @@
 'use client';
 
+import { maxRoadmapSkillLength, normalizeSkillDraft, skillDraftKey } from './skill-draft';
 import { useEffect, useState, type FormEvent } from 'react';
 
 type Goal = { id: string; skill: string; action: string; complete: boolean };
@@ -14,6 +15,7 @@ function isGoal(value: unknown): value is Goal {
 
 export default function SkillRoadmap() {
   const [goals, setGoals] = useState<Goal[] | null>(null);
+  const [draft, setDraft] = useState('');
   const [message, setMessage] = useState('');
 
   useEffect(() => {
@@ -23,6 +25,18 @@ export default function SkillRoadmap() {
     } catch {
       setGoals([]);
       setMessage('Saved practice tasks could not be read.');
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      const skill = normalizeSkillDraft(sessionStorage.getItem(skillDraftKey));
+      if (skill) {
+        sessionStorage.removeItem(skillDraftKey);
+        setDraft(skill);
+      }
+    } catch {
+      // The roadmap can still be used without a transferred draft.
     }
   }, []);
 
@@ -49,7 +63,10 @@ export default function SkillRoadmap() {
       setMessage('Enter both a skill and a practice task.');
       return;
     }
-    if (save([{ id: crypto.randomUUID(), skill, action, complete: false }, ...goals], 'Practice task added.')) form.reset();
+    if (save([{ id: crypto.randomUUID(), skill, action, complete: false }, ...goals], 'Practice task added.')) {
+      setDraft('');
+      form.reset();
+    }
   }
 
   if (goals === null) return <p>Loading roadmap…</p>;
@@ -59,7 +76,7 @@ export default function SkillRoadmap() {
         <fieldset>
           <legend>Add a practice task</legend>
           <p><label htmlFor="roadmap-skill">Skill</label><br />
-            <input id="roadmap-skill" name="skill" required maxLength={120} />
+            <input id="roadmap-skill" name="skill" required maxLength={maxRoadmapSkillLength} value={draft} onChange={(event) => setDraft(event.currentTarget.value)} />
           </p>
           <p><label htmlFor="roadmap-action">Practice task</label><br />
             <input id="roadmap-action" name="action" required maxLength={240} />
