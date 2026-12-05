@@ -25,6 +25,12 @@ export default async function JobsPage({ searchParams }: {
       <Link href="/">EuroCareer Navigator</Link>
       <h1>Find jobs</h1>
       <p>Browse vacancies on public job boards, then save roles you want to follow up on.</p>
+      <nav aria-label="Job search actions">
+        <ul>
+          <li><Link href="/application-tracker#add-application">Save a job from a link</Link></li>
+          <li><Link href="/search-planning#search-shortcuts-heading">Open your external search shortcuts</Link></li>
+        </ul>
+      </nav>
 
       <ApprovedListings filters={await searchParams} />
 
@@ -41,7 +47,6 @@ export default async function JobsPage({ searchParams }: {
       </section>
 
       <p><Link href="/sponsorship-guide">Check a listing for sponsorship signals</Link></p>
-      <p>Copy the original job listing URL, then <Link href="/application-tracker#add-application">save the role in the application tracker</Link>.</p>
       <SampleMatches />
     </main>
   );
