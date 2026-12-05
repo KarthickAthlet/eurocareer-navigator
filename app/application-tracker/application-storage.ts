@@ -1,6 +1,6 @@
-import { isActivityEvent, type ActivityEvent } from './activity';
+import { isActivityEvent, type ActivityEvent } from './activity.ts';
 
-import { calendarDate } from '../../lib/jobs/follow-up-calendar';
+import { calendarDate } from '../../lib/jobs/follow-up-calendar.ts';
 
 const storageKey = 'eurocareer.applications';
 export const statuses = ['Saved', 'Applied', 'Interviewing', 'Offer', 'Closed'] as const;
