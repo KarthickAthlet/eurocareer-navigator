@@ -45,6 +45,7 @@ export default async function SavedJobsPage({ searchParams }: {
                     <>
                       <p>{listing.employer} · {listing.location ?? 'Location not listed'}</p>
                       <p><a href={listing.original_url}>View original listing for {listing.title}</a></p>
+              <p><Link href={`/application-tracker?listing=${encodeURIComponent(id)}#add-application`}>Track this job</Link></p>
                     </>
                   )}
                   <Bookmark sourceId={id} title={listing?.title ?? id} saved />

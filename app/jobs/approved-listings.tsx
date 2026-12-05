@@ -90,6 +90,7 @@ export default async function ApprovedListings({ filters }: { filters: Filters }
                 </details>
               )}
               <a href={job.original_url}>View original listing for {job.title}</a>
+              <p><Link href={`/application-tracker?listing=${encodeURIComponent(job.source_id)}#add-application`}>Track this job</Link></p>
               {!bookmarkError && <Bookmark sourceId={job.source_id} title={job.title} saved={savedIds.has(job.source_id)} />}
             </li>
             );
