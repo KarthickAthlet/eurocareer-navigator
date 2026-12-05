@@ -4,10 +4,10 @@ import { useEffect, useState } from 'react';
 import { groupFollowUps } from './groups';
 import { readApplications, type Application } from '../application-tracker/application-storage';
 
-export default function FollowUpAgenda({ initialApplications }: { initialApplications: Application[] | null }) {
+export default function FollowUpAgenda({ initialApplications, initiallyDueOnly }: { initialApplications: Application[] | null; initiallyDueOnly: boolean }) {
   const [agenda, setAgenda] = useState<{ applications: Application[]; today: string } | null>(null);
   const [error, setError] = useState(false);
-  const [dueOnly, setDueOnly] = useState(false);
+  const [dueOnly, setDueOnly] = useState(initiallyDueOnly);
 
   useEffect(() => {
     try {
