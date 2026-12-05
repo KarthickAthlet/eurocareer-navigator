@@ -17,6 +17,7 @@ export default function Page() {
         <li>{"Revisit your shortlist based on the responses you receive."}</li>
       </ul>
       <p><Link href="/application-tracker#add-application">Save a job from a link</Link></p>
+      <p><Link href="/follow-ups?view=today">Open daily review</Link></p>
       <SearchShortcuts />
       <SavedSearches />
     </main>
