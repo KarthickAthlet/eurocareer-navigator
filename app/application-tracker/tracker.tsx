@@ -8,27 +8,8 @@ import type { ListingDraft } from './listing-draft';
 import styles from './tracker.module.css';
 import { calendarDate, followUpCalendar } from '../../lib/jobs/follow-up-calendar';
 
-import { isApplication, readApplications, statuses, writeApplications, type Application } from './application-storage';
-
-function listingLink(value: unknown): string | undefined {
-  if (typeof value !== 'string') return;
-  try {
-    const url = new URL(value);
-    if ((url.protocol === 'http:' || url.protocol === 'https:') && !url.username && !url.password) {
-      return url.href;
-    }
-  } catch {
-    // Older or manually edited browser data may contain an invalid link.
-  }
-}
-
-function isBackupApplication(value: unknown): value is Application {
-  return isApplication(value) &&
-    (value.listingUrl === undefined || listingLink(value.listingUrl) !== undefined) &&
-    (value.nextAction === undefined || typeof value.nextAction === 'string') &&
-    (value.followUpDate === undefined ||
-      (typeof value.followUpDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.followUpDate)));
-}
+import { listingLink, parseApplicationBackup } from './backup';
+import { readApplications, statuses, writeApplications, type Application } from './application-storage';
 
 export default function ApplicationTracker({ initialApplications, listingDraft, locationAvailable, activityAvailable, interviewAvailable }: {
   initialApplications: Application[] | null;
@@ -186,13 +167,12 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
 
     let imported: Application[];
     try {
-      const backup = JSON.parse(await file.text()) as { version?: unknown; applications?: unknown } | null;
-      if (backup?.version !== 1 || !Array.isArray(backup.applications) ||
-          !backup.applications.every(isBackupApplication)) {
+      const backup = parseApplicationBackup(await file.text());
+      if (backup === null) {
         setRestoreMessage('Choose a valid EuroCareer JSON export. Your applications were not changed.');
         return;
       }
-      imported = backup.applications;
+      imported = backup;
     } catch {
       setRestoreMessage('The backup could not be read. Your applications were not changed.');
       return;
