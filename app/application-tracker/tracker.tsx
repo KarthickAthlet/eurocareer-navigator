@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { changeAccountApplications } from './actions';
+import type { ActivityEvent } from './activity';
 import { applicationsCsv } from './tracker-csv';
 import type { ListingDraft } from './listing-draft';
 import styles from './tracker.module.css';
@@ -29,10 +30,11 @@ function isBackupApplication(value: unknown): value is Application {
       (typeof value.followUpDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.followUpDate)));
 }
 
-export default function ApplicationTracker({ initialApplications, listingDraft, locationAvailable }: {
+export default function ApplicationTracker({ initialApplications, listingDraft, locationAvailable, activityAvailable }: {
   initialApplications: Application[] | null;
   listingDraft: ListingDraft | null;
   locationAvailable: boolean;
+  activityAvailable: boolean;
 }) {
   const [draft, setDraft] = useState(listingDraft);
   const accountMode = initialApplications !== null;
@@ -90,7 +92,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
         const ids = new Set(result.ids);
         const persisted = change.type === 'import'
           ? [...currentApplications.current, ...change.records.filter((record) => ids.has(record.id.toLowerCase()))]
-          : next;
+          : result.activity ? next.map((record) => ids.has(record.id) ? { ...record, activity: result.activity } : record) : next;
         currentApplications.current = persisted;
         setApplications(persisted);
         setAccountError('');
@@ -112,6 +114,18 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
       setStorageError(true);
     }
     return change.type === 'import' ? change.records.length : 1;
+  }
+
+  function recordActivity(application: Application, event: ActivityEvent) {
+    const next = currentApplications.current.map((item) => item.id === application.id ? {
+      ...item,
+      status: event.kind === 'status' ? event.status : item.status,
+      ...(activityAvailable ? { activity: [...(item.activity ?? []), event].slice(-200) } : {}),
+    } : item);
+    const change = event.kind === 'status'
+      ? { type: 'status' as const, id: application.id, status: event.status, includeActivity: activityAvailable }
+      : { type: 'reply' as const, id: application.id };
+    void save(next, change);
   }
 
   async function submitApplication(event: FormEvent<HTMLFormElement>) {
@@ -366,13 +380,30 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                     value={application.status}
                     onChange={(event) => {
                       const status = statuses.find((option) => option === event.currentTarget.value);
-                      if (!status) return;
-                      void save(applications.map((item) => item.id === application.id ? { ...item, status } : item), { type: 'status', id: application.id, status });
+                      if (!status || status === application.status) return;
+                      recordActivity(application, { kind: 'status', status, at: new Date().toISOString() });
                     }}
                   >
                     {statuses.map((status) => <option key={status}>{status}</option>)}
                   </select>
                 </label>{' '}
+                {activityAvailable && (
+                  <details>
+                    <summary>Application activity</summary>
+                    <button type="button" disabled={pending}
+                      onClick={() => recordActivity(application, { kind: 'reply', at: new Date().toISOString() })}>
+                      Record a reply
+                    </button>
+                    {application.activity?.length ? (
+                      <ul>{[...application.activity].reverse().map((event, index) => (
+                        <li key={`${event.at}:${index}`}>
+                          <time dateTime={event.at}>{new Date(event.at).toISOString().slice(0, 10)}</time>
+                          {' · '}{event.kind === 'reply' ? 'Reply received' : `Status changed to ${event.status}`}
+                        </li>
+                      ))}</ul>
+                    ) : <p>No activity recorded yet.</p>}
+                  </details>
+                )}
                 <div className={styles.actions}>
                   <button
                     id={`edit-application-${application.id}`}

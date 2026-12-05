@@ -1,4 +1,5 @@
 import { serverAuth } from '../../lib/supabase/server';
+import { readActivity } from './activity';
 import type { Application } from './application-storage';
 
 export async function accountApplications() {
@@ -14,13 +15,16 @@ export async function accountApplications() {
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
     .order('id');
-  const withLocations = await load(`${columns},location` as const);
+  const withActivity = await load(`${columns},location,activity` as const);
+  const activityAvailable = withActivity.error === null;
+  const withLocations = activityAvailable ? withActivity : await load(`${columns},location` as const);
   const locationAvailable = withLocations.error?.code !== '42703';
   const { data, error } = locationAvailable ? withLocations : await load(columns);
   if (error) return { mode: 'error' as const };
 
   const applications: Application[] = data.map((row) => ({
     id: row.id,
+    activity: 'activity' in row ? readActivity(row.activity) : undefined,
     location: 'location' in row && typeof row.location === 'string' ? row.location : undefined,
     role: row.role,
     employer: row.employer,
@@ -29,5 +33,5 @@ export async function accountApplications() {
     nextAction: row.next_action ?? undefined,
     followUpDate: row.follow_up_date ?? undefined,
   }));
-  return { mode: 'account' as const, applications, locationAvailable };
+  return { mode: 'account' as const, applications, locationAvailable, activityAvailable };
 }
