@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { changeAccountApplications } from './actions';
 import type { ActivityEvent } from './activity';
 import { applicationsCsv } from './tracker-csv';
+import { readCapture } from './capture';
 import type { ListingDraft } from './listing-draft';
 import styles from './tracker.module.css';
 import { calendarDate, followUpCalendar } from '../../lib/jobs/follow-up-calendar';
@@ -19,6 +20,14 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
   interviewAvailable: boolean;
 }) {
   const [draft, setDraft] = useState(listingDraft);
+
+  useEffect(() => {
+    if (listingDraft) return;
+    const capture = readCapture(window.location.hash);
+    if (!capture) return;
+    setDraft({ ...capture, employer: '', sourceId: 'bookmark-capture' });
+    window.history.replaceState(window.history.state, '', '#add-application');
+  }, [listingDraft]);
   const accountMode = initialApplications !== null;
   const [applications, setApplications] = useState(initialApplications);
   const currentApplications = useRef<Application[]>(initialApplications ?? []);

@@ -1,3 +1,4 @@
+import QuickCaptureBookmark from './quick-capture-bookmark';
 import SearchShortcuts from './search-shortcuts';
 import SavedSearches from "./saved-searches";
 import Link from 'next/link';
@@ -18,6 +19,7 @@ export default function Page() {
       </ul>
       <p><Link href="/application-tracker#add-application">Save a job from a link</Link></p>
       <p><Link href="/follow-ups?view=today">Open daily review</Link></p>
+      <QuickCaptureBookmark />
       <SearchShortcuts />
       <SavedSearches />
     </main>
