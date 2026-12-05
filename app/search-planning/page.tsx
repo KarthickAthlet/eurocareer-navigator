@@ -1,3 +1,4 @@
+import SearchShortcuts from './search-shortcuts';
 import SavedSearches from "./saved-searches";
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -16,6 +17,7 @@ export default function Page() {
         <li>{"Revisit your shortlist based on the responses you receive."}</li>
       </ul>
       <p><Link href="/application-tracker#add-application">Save a job from a link</Link></p>
+      <SearchShortcuts />
       <SavedSearches />
     </main>
   );
