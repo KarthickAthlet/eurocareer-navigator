@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { changeAccountApplications } from './actions';
+import type { ListingDraft } from './listing-draft';
 import styles from './tracker.module.css';
 import { calendarDate, followUpCalendar } from '../../lib/jobs/follow-up-calendar';
 
@@ -27,7 +28,11 @@ function isBackupApplication(value: unknown): value is Application {
       (typeof value.followUpDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value.followUpDate)));
 }
 
-export default function ApplicationTracker({ initialApplications }: { initialApplications: Application[] | null }) {
+export default function ApplicationTracker({ initialApplications, listingDraft }: {
+  initialApplications: Application[] | null;
+  listingDraft: ListingDraft | null;
+}) {
+  const [draft, setDraft] = useState(listingDraft);
   const accountMode = initialApplications !== null;
   const [applications, setApplications] = useState(initialApplications);
   const currentApplications = useRef<Application[]>(initialApplications ?? []);
@@ -139,6 +144,7 @@ export default function ApplicationTracker({ initialApplications }: { initialApp
     if (await save([record, ...applications], { type: 'add', records: [record] }) === null) return;
     setListingError(false);
     form.reset();
+    setDraft(null);
     setDueOnly(false);
     setSearch('');
     setStatusFilter('');
@@ -237,18 +243,18 @@ export default function ApplicationTracker({ initialApplications }: { initialApp
         }
       }}>Import applications from this browser</button></p>}
       {storageError && <p role="alert">Browser storage could not be read or written. Changes may disappear when you leave this page.</p>}
-      <form key={editing?.id ?? "add"} onSubmit={submitApplication}>
+      <form key={editing?.id ?? draft?.sourceId ?? "add"} onSubmit={submitApplication}>
         <fieldset className={styles.fields} disabled={applications === null || pending}>
           <legend>{editing ? "Edit application" : "Add an application"}</legend>
           <label htmlFor="role">Job title</label>{' '}
-          <input ref={roleInputRef} id="role" name="role" defaultValue={editing?.role} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
+          <input ref={roleInputRef} id="role" name="role" defaultValue={editing ? editing.role : draft?.role} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
           <label htmlFor="employer">Employer</label>{' '}
-          <input id="employer" name="employer" defaultValue={editing?.employer} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
+          <input id="employer" name="employer" defaultValue={editing ? editing.employer : draft?.employer} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
           <label htmlFor="listing-url">Job listing URL (optional)</label>{' '}
           <input
             id="listing-url"
             name="listing-url"
-            defaultValue={listingLink(editing?.listingUrl)}
+            defaultValue={listingLink(editing ? editing.listingUrl : draft?.listingUrl)}
             type="url"
             maxLength={2048}
             aria-invalid={listingError || undefined}
