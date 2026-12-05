@@ -5,6 +5,7 @@ type FollowUp = {
   status: string;
   nextAction?: string;
   followUpDate?: string;
+  interviewDate?: string | null;
 };
 
 function escapeText(value: string) {
@@ -35,23 +36,25 @@ export function calendarDate(value?: string) {
     : null;
 }
 
-export function followUpCalendar(applications: FollowUp[], generatedAt: Date) {
+export function followUpCalendar(applications: FollowUp[], generatedAt: Date, includeInterviews = false, addReminder = false) {
   const stamp = generatedAt.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
   const events = applications.flatMap((application) => {
-    const date = calendarDate(application.followUpDate);
-    if (application.status === 'Closed' || !date) return [];
-
-    const summary = escapeText(`Follow up: ${application.role} at ${application.employer}`);
+    if (application.status === 'Closed') return [];
     const action = typeof application.nextAction === 'string' ? application.nextAction : '';
-    return [
+    const dates = [
+      { date: calendarDate(application.followUpDate), kind: 'Follow up', id: application.id, description: action },
+      ...(includeInterviews ? [{ date: calendarDate(application.interviewDate ?? undefined), kind: 'Interview', id: application.id + '-interview', description: '' }] : []),
+    ];
+    return dates.flatMap(({ date, kind, id, description }) => date ? [
       'BEGIN:VEVENT',
-      `UID:${escapeText(application.id)}@eurocareer-navigator`,
+      `UID:${escapeText(id)}@eurocareer-navigator`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${date}`,
-      `SUMMARY:${summary}`,
-      ...(action ? [`DESCRIPTION:${escapeText(action)}`] : []),
+      `SUMMARY:${escapeText(`${kind}: ${application.role} at ${application.employer}`)}`,
+      ...(description ? [`DESCRIPTION:${escapeText(description)}`] : []),
+      ...(addReminder ? ['BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:EuroCareer reminder', 'END:VALARM'] : []),
       'END:VEVENT',
-    ];
+    ] : []);
   });
   if (!events.length) return null;
   return [
