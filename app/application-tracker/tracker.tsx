@@ -62,6 +62,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
   const [search, setSearch] = useState('');
   const [dueOnly, setDueOnly] = useState(false);
   const [statusFilter, setStatusFilter] = useState('');
+  const [sortOrder, setSortOrder] = useState<'default' | 'date' | 'employer'>('default');
 
   useEffect(() => {
     if (accountMode) return;
@@ -234,8 +235,12 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
     (statusFilter === '' || status === statusFilter) &&
     (role.toLowerCase().includes(query) || employer.toLowerCase().includes(query) || (location ?? '').toLowerCase().includes(query)),
   ) ?? [];
-  if (dueOnly) {
-    matchingApplications.sort((a, b) => (a.followUpDate ?? '').localeCompare(b.followUpDate ?? ''));
+  if (sortOrder === 'employer') {
+    matchingApplications.sort((a, b) => a.employer.localeCompare(b.employer) || a.role.localeCompare(b.role));
+  } else if (dueOnly || sortOrder === 'date') {
+    matchingApplications.sort((a, b) =>
+      (calendarDate(a.followUpDate) ?? '99999999').localeCompare(calendarDate(b.followUpDate) ?? '99999999'),
+    );
   }
 
   return (
@@ -319,10 +324,19 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
               <input type="checkbox" checked={dueOnly} onChange={(event) => setDueOnly(event.currentTarget.checked)} />
               Follow-ups due today or overdue
             </label>
+            <label htmlFor="sort-applications">Sort applications</label>{' '}
+            <select id="sort-applications" value={sortOrder} onChange={(event) => {
+              const value = event.target.value;
+              setSortOrder(value === 'date' || value === 'employer' ? value : 'default');
+            }}>
+              <option value="default">Default order</option>
+              <option value="date">Earliest follow-up first</option>
+              <option value="employer">Employer A–Z</option>
+            </select>{' '}
           </div>
           <p role="status">{matchingApplications.length} of {applications.length} applications shown</p>
           {matchingApplications.length === 0 && (
-            <button type="button" onClick={() => { setSearch(''); setStatusFilter(''); setDueOnly(false); }}>Clear filters</button>
+            <button type="button" onClick={() => { setSearch(''); setStatusFilter(''); setDueOnly(false); setSortOrder('default'); }}>Clear filters</button>
           )}
         </>
       )}
