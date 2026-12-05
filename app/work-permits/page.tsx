@@ -49,6 +49,7 @@ export default function WorkPermitsPage() {
         <li>What should you confirm before agreeing to a start date?</li>
       </ul>
       <p>Official sources reviewed <time dateTime="2026-12-05">5 December 2026</time>.</p>
+      <p><Link href="/document-readiness">Track document readiness</Link></p>
       <p><Link href="/sponsorship-guide">Read sponsorship signals</Link></p>
     </main>
   );
