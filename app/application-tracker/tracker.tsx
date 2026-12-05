@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { changeAccountApplications } from './actions';
+import { applicationsCsv } from './tracker-csv';
 import type { ListingDraft } from './listing-draft';
 import styles from './tracker.module.css';
 import { calendarDate, followUpCalendar } from '../../lib/jobs/follow-up-calendar';
@@ -309,6 +310,9 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
       {!!applications?.length && (
         <>
           <button type="button" onClick={downloadApplications}>Export all applications (JSON)</button>{' '}
+          <button type="button" disabled={!matchingApplications.length} onClick={() =>
+            downloadFile('\uFEFF' + applicationsCsv(matchingApplications), 'text/csv;charset=utf-8', 'eurocareer-applications.csv')
+          }>Export matching applications (CSV)</button>{' '}
           {hasCalendarFollowUps && (
             <button type="button" onClick={downloadFollowUps}>Export open follow-ups (.ics)</button>
           )}
