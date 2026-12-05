@@ -8,6 +8,7 @@ const groups = [
   { name: 'Discover', links: [{ href: '/jobs', label: 'Find jobs' }, { href: '/countries', label: 'Explore destinations' }] },
   { name: 'Career workspace', links: [
     { href: '/application-tracker', label: 'Application tracker' },
+    { href: '/follow-ups', label: 'Follow-ups' },
     { href: '/profile', label: 'Candidate profile' },
     { href: '/recruiters', label: 'Recruiter contacts' },
   ] },
