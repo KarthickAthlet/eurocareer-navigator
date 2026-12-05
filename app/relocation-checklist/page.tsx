@@ -11,6 +11,7 @@ export default function Page() {
       <h1>{"Plan a relocation"}</h1>
       <p>{"Organize the practical steps around a possible move."}</p>
       <RelocationPlanner />
+      <p><Link href="/relocation-budget">Estimate monthly and moving costs</Link></p>
     </main>
   );
 }
