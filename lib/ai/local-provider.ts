@@ -1,7 +1,7 @@
 const address = 'http://127.0.0.1:11434';
 const maxOutput = 18000;
 
-export type CareerOutput = { heading: string; detail: string }[];
+export type CareerOutput = { heading: string; detail: string; postingExcerpt?: string; contextExcerpt?: string }[];
 
 export function configuredLocalModel(env: Record<string, string | undefined>) {
   const model = env.EUROCAREER_OLLAMA_MODEL?.trim();
@@ -30,7 +30,12 @@ export function outputRows(value: unknown): CareerOutput {
         || !row.heading.trim() || !row.detail.trim() || row.heading.length > 140 || row.detail.length > 1200) {
       throw new Error('The local model did not return usable results.');
     }
-    return { heading: row.heading.trim(), detail: row.detail.trim() };
+    return {
+      heading: row.heading.trim(),
+      detail: row.detail.trim(),
+      ...(typeof row.postingExcerpt === 'string' ? { postingExcerpt: row.postingExcerpt.slice(0, 400) } : {}),
+      ...(typeof row.contextExcerpt === 'string' ? { contextExcerpt: row.contextExcerpt.slice(0, 400) } : {}),
+    };
   });
 }
 
@@ -47,7 +52,7 @@ export async function localCareerReply(model: string, instruction: string, field
         type: 'object',
         required: ['rows'],
         properties: { rows: { type: 'array', items: { type: 'object', required: ['heading', 'detail'], properties: {
-          heading: { type: 'string' }, detail: { type: 'string' },
+          heading: { type: 'string' }, detail: { type: 'string' }, postingExcerpt: { type: 'string' }, contextExcerpt: { type: 'string' },
         } } } },
       },
       options: { num_ctx: 8192, num_predict: 650, temperature: 0.2 },
