@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { accountApplications } from './account-storage';
 import { serverAuth } from '../../lib/supabase/server';
-import { isGreenhouseListingId, listingDraft } from './listing-draft';
+import { isApprovedListingId, listingDraft } from './listing-draft';
 import ApplicationTracker from './tracker';
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ export default async function ApplicationTrackerPage({ searchParams }: {
   const source = await accountApplications();
   if (source.mode === 'signed-out') redirect('/sign-in');
   const listing = (await searchParams).listing;
-  const client = source.mode === 'account' && isGreenhouseListingId(listing) ? await serverAuth() : null;
+  const client = source.mode === 'account' && isApprovedListingId(listing) ? await serverAuth() : null;
   const lookup = client ? await client.from('approved_job_listings')
     .select('source_id,title,employer,original_url').eq('source_id', listing).maybeSingle() : null;
   const draft = lookup?.data && !lookup.error ? listingDraft(lookup.data) : null;
