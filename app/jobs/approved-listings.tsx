@@ -1,4 +1,4 @@
-import { approvedListingSources } from '../application-tracker/listing-draft';
+import { approvedListingSource, approvedListingSources } from '../application-tracker/listing-draft';
 import Link from 'next/link';
 import { explainListingMatch } from '../../lib/jobs/listing-match';
 import { readProfile } from '../profile/fields';
@@ -81,7 +81,7 @@ export default async function ApprovedListings({ filters }: { filters: Filters }
             <li key={`${job.board_token}:${job.source_id}`}>
               <h3>{job.title}</h3>
               <p>{job.employer} · {job.location ?? 'Location not listed'}</p>
-              <p>Source: {job.board_token.startsWith('lever--') ? 'Lever' : job.board_token.startsWith('ashby--') ? 'Ashby' : 'Greenhouse'} · Checked <time dateTime={job.last_seen_at}>{job.last_seen_at.slice(0, 10)}</time> · Sponsorship unknown</p>
+              <p>Source: {{ greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby', personio: 'Personio', workable: 'Workable' }[approvedListingSource(job.source_id)]} · Checked <time dateTime={job.last_seen_at}>{job.last_seen_at.slice(0, 10)}</time> · Sponsorship unknown</p>
               {!profileResult.error && match.hasPreferences && (
                 <details>
                   <summary>{match.location === 'match' ? 'Preferred location matched' :
