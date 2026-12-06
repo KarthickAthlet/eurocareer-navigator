@@ -25,3 +25,11 @@ export function parseJobicyFeed(payload: unknown): RemoteListing[] {
   }
   return [...listings.values()];
 }
+
+export function filterActiveListings(listings: RemoteListing[], payload: unknown): RemoteListing[] {
+  if (typeof payload !== 'object' || payload === null || !('jobs' in payload) || !Array.isArray(payload.jobs)) {
+    throw new Error('Invalid Jobicy availability response');
+  }
+  const active = new Set(payload.jobs.filter((entry) => entry?.status === 'active').map((entry) => entry.id));
+  return listings.filter(({ id }) => active.has(id));
+}

@@ -5,7 +5,12 @@ export function readCapture(hash: string) {
   try {
     const url = new URL(incoming);
     if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return null;
-    return { listingUrl: url.href, role: (params.get('job-title') ?? '').trim().slice(0, 120) };
+    return {
+      listingUrl: url.href,
+      role: (params.get('job-title') ?? '').trim().slice(0, 120),
+      employer: (params.get('job-employer') ?? '').trim().slice(0, 120),
+      location: (params.get('job-location') ?? '').trim().slice(0, 120),
+    };
   } catch {
     return null;
   }
