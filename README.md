@@ -20,6 +20,14 @@ Run `npm run typecheck` and `npm run build`. On the production deployment, use a
 - At phone width, use the keyboard to reach the skip link and tracker controls. Confirm that cancelling an edit returns focus to its Edit button and removing a role moves focus to Saved applications.
 - Review the release PR's MergeDelta report for the homepage, jobs page, and tracker. Record scan duration, incomplete or unverified results, and findings that affected the release decision. Keep the check advisory during the pilot.
 
+## Hosted release verification
+
+Run `node scripts/smoke-hosted.mjs <site-url> <full-reviewed-commit-sha>` after deploying. It checks the deployed version marker and the signed-out authentication routes. If the marker differs, verify which commit Netlify published before testing the tracker.
+
+On the linked EuroCareer Supabase project, check the migration list against the schema before applying anything. Versions already present in the schema must be reconciled with migration history first. Preview the pending changes with `supabase db push --linked --dry-run`.
+
+Finish by signing in, adding a test application with a location and follow-up date, recording activity, and checking that the saved fields remain after reload.
+
 ## Optional account sign-in
 
 Use a dedicated EuroCareer Supabase project. Copy `.env.example` to `.env.local` and fill in the project URL, publishable key, and the public origin of this deployment. Enable GitHub as an OAuth provider in Supabase, using the Supabase callback URI in the GitHub OAuth app. Add `<EuroCareer origin>/auth/callback` to the Supabase redirect allowlist.
