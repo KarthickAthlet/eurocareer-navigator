@@ -36,3 +36,22 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+
+.pipeline section, .pipeline li {
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.pipeline ul { list-style: none; padding: 0; }
+.pipeline li + li { margin-block-start: 0.5rem; }
+.pipeline li[draggable="true"] { cursor: grab; }
+.pipelineName { position: absolute; clip-path: inset(50%); }

@@ -7,6 +7,7 @@ import { applicationsCsv } from './tracker-csv';
 import { readCapture } from './capture';
 import type { ListingDraft } from './listing-draft';
 import styles from './tracker.module.css';
+import Pipeline from './pipeline';
 import { calendarDate, followUpCalendar } from '../../lib/jobs/follow-up-calendar';
 
 import { listingLink, parseApplicationBackup } from './backup';
@@ -61,6 +62,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
     }
   }, [editingId]);
 
+  const [showPipeline, setShowPipeline] = useState(false);
   const [search, setSearch] = useState('');
   const [dueOnly, setDueOnly] = useState(false);
   const [calendarReminder, setCalendarReminder] = useState(false);
@@ -175,7 +177,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
       return;
     }
 
-    const record: Application = { id: crypto.randomUUID(), role, employer, status: 'Saved', location: location || undefined, listingUrl, nextAction, followUpDate };
+    const record: Application = { id: crypto.randomUUID(), role, employer, status: 'Saved', createdAt: new Date().toISOString(), location: location || undefined, listingUrl, nextAction, followUpDate };
     if (await save([record, ...applications], { type: 'add', records: [record] }) === null) return;
     setListingError('');
     form.reset();
@@ -353,6 +355,16 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
         </fieldset>
       </form>
 
+      {applications !== null && applications.length > 0 && (
+        <section aria-label="Pipeline view">
+          <button type="button" aria-expanded={showPipeline} aria-controls="application-pipeline" onClick={() => setShowPipeline((open) => !open)}>
+            {showPipeline ? 'Hide pipeline board' : 'Show pipeline board'}
+          </button>
+          {showPipeline && <Pipeline applications={applications} disabled={pending} onMove={(application, status) => {
+            if (application.status !== status) recordActivity(application, { kind: 'status', status, at: new Date().toISOString() });
+          }} />}
+        </section>
+      )}
       <h2 ref={savedHeadingRef} tabIndex={-1}>Saved applications</h2>
       {incomingNotes && <p role="status">{interviewAvailable
         ? 'Practice notes are ready. Edit the application you want, insert the notes, and save changes.'

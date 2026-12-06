@@ -9,7 +9,7 @@ export async function accountApplications() {
   const { data: { user } } = await client.auth.getUser();
   if (!user) return { mode: 'signed-out' as const };
 
-  const columns = 'id,role,employer,status,listing_url,next_action,follow_up_date';
+  const columns = 'id,role,employer,status,listing_url,next_action,follow_up_date,created_at';
   const load = <Selection extends string>(selection: Selection) => client.from('job_applications')
     .select(selection)
     .eq('user_id', user.id)
@@ -28,6 +28,7 @@ export async function accountApplications() {
 
   const applications: Application[] = data.map((row) => ({
     id: row.id,
+    createdAt: row.created_at,
     resumeVersion: 'resume_version' in row && typeof row.resume_version === 'string' ? row.resume_version : undefined,
     applicationAnswers: 'application_answers' in row && typeof row.application_answers === 'string' ? row.application_answers : undefined,
     interviewDate: 'interview_date' in row && typeof row.interview_date === 'string' ? row.interview_date : undefined,
