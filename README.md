@@ -22,11 +22,18 @@ Run `npm run typecheck` and `npm run build`. On the production deployment, use a
 
 ## Hosted release verification
 
-Run `node scripts/smoke-hosted.mjs <site-url> <full-reviewed-commit-sha>` after deploying. It checks the deployed version marker and the signed-out authentication routes. If the marker differs, verify which commit Netlify published before testing the tracker.
+Run `node scripts/smoke-hosted.mjs <site-url> <full-reviewed-commit-sha>` after deploying. It checks the deployed version marker, signed-out authentication routes, and live remote listings. If the marker differs, verify which commit Netlify published before testing the tracker.
 
 On the linked EuroCareer Supabase project, check the migration list against the schema before applying anything. Versions already present in the schema must be reconciled with migration history first. Preview the pending changes with `supabase db push --linked --dry-run`.
 
-Finish by signing in, adding a test application with a location and follow-up date, recording activity, and checking that the saved fields remain after reload.
+Finish with a signed-in acceptance check on a fresh desktop and mobile session.
+
+1. Open **Find Jobs → Browse recent remote jobs in Europe**. Filter by a role and open its Jobicy listing to reach the application instructions.
+2. Use **Track this job** and verify the title, employer, region, and URL before saving. Add a follow-up date, mark the role Applied, and record a reply.
+3. Reload the tracker, check the application activity, and verify the follow-up appears in Daily review when due.
+4. Export the filtered CSV. Export a JSON backup and restore it in a fresh local browser profile. Confirm the saved location, dates, and activity survive. Repeat the import and check that it skips the duplicate.
+
+The automated check and signed-in acceptance check are both required before declaring the hosted release verified.
 
 ## Optional account sign-in
 

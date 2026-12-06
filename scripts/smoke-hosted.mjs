@@ -14,4 +14,10 @@ assert.equal((await marker.text()).trim(), expected, 'The hosted build does not 
 const auth = spawnSync(process.execPath, [fileURLToPath(new URL('./smoke-auth.mjs', import.meta.url)), origin, 'configured'], { stdio: 'inherit' });
 if (auth.error) throw auth.error;
 assert.equal(auth.status, 0, 'The hosted authentication smoke check failed.');
+const liveFeed = await fetch(new URL('/jobs/remote', origin), { cache: 'no-store', signal: AbortSignal.timeout(25000) });
+assert.equal(liveFeed.status, 200, 'The remote jobs page must load.');
+const liveHtml = await liveFeed.text();
+assert.match(liveHtml, /href="https:\/\/jobicy\.com\/jobs\//, 'Expected at least one live listing linking to Jobicy.');
+assert.match(liveHtml, /Feed last fetched/, 'Expected a visible feed freshness timestamp.');
+console.log('Hosted remote jobs and source attribution verified.');
 console.log('Hosted commit and signed-out routes verified. A signed-in tracker check is still required.');
