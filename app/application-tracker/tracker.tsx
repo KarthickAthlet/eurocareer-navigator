@@ -7,15 +7,17 @@ import { applicationsCsv } from './tracker-csv';
 import { readCapture } from './capture';
 import type { ListingDraft } from './listing-draft';
 import styles from './tracker.module.css';
+import AddToCalendar from './add-to-calendar';
 import Pipeline from './pipeline';
 import { calendarDate, followUpCalendar } from '../../lib/jobs/follow-up-calendar';
 
 import { listingLink, parseApplicationBackup } from './backup';
 import { readApplications, statuses, writeApplications, type Application } from './application-storage';
 
-export default function ApplicationTracker({ initialApplications, listingDraft, locationAvailable, activityAvailable, interviewAvailable, materialsAvailable }: {
+export default function ApplicationTracker({ initialApplications, listingDraft, localCalendar, locationAvailable, activityAvailable, interviewAvailable, materialsAvailable }: {
   initialApplications: Application[] | null;
   listingDraft: ListingDraft | null;
+  localCalendar?: boolean;
   locationAvailable: boolean;
   activityAvailable: boolean;
   interviewAvailable: boolean;
@@ -461,6 +463,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                   <details>
                     <summary>Interview preparation</summary>
                     {application.interviewDate && <p>Interview on <time dateTime={application.interviewDate}>{application.interviewDate}</time></p>}
+                    {localCalendar && application.interviewDate && <AddToCalendar id={application.id} role={application.role} employer={application.employer} date={application.interviewDate} />}
                     {application.interviewNotes && <p className={styles.interviewNotes}>{application.interviewNotes}</p>}
                   </details>
                 )}
