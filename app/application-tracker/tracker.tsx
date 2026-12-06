@@ -215,8 +215,10 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
     const link = document.createElement('a');
     link.href = url;
     link.download = filename;
+    document.body.appendChild(link);
     link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
 
   function downloadApplications() {
@@ -336,6 +338,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
         disabled={applications === null || pending}
         onChange={restoreApplications}
       />
+      <p>JSON backups contain the applications shown in this tracker, including their activity, dates, and notes. Saved searches and résumé drafts are stored separately.</p>
       {restoreMessage && <p role="status">{restoreMessage}</p>}
       {applications === null && <p role="status">Loading applications…</p>}
       {applications?.length === 0 && <p>No applications saved yet.</p>}
