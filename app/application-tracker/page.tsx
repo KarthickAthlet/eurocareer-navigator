@@ -13,11 +13,12 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function ApplicationTrackerPage({ searchParams }: {
-  searchParams: Promise<{ listing?: string | string[] }>;
+  searchParams: Promise<{ listing?: string | string[]; calendar?: string }>;
 }) {
   const source = await accountApplications();
   if (source.mode === 'signed-out') redirect('/sign-in');
-  const listing = (await searchParams).listing;
+  const { listing, calendar } = await searchParams;
+  const localCalendar = process.env.NODE_ENV === 'development' && Boolean(process.env.EUROCAREER_GOOGLE_CLIENT_ID && process.env.EUROCAREER_GOOGLE_CLIENT_SECRET);
   const client = source.mode === 'account' && isApprovedListingId(listing) ? await serverAuth() : null;
   const lookup = client ? await client.from('approved_job_listings')
     .select('source_id,title,employer,original_url').eq('source_id', listing).maybeSingle() : null;
@@ -27,6 +28,11 @@ export default async function ApplicationTrackerPage({ searchParams }: {
     <main>
       <Link href="/">EuroCareer Navigator</Link>
       <h1>Application tracker</h1>
+      {localCalendar && <p>
+        <Link href="/api/local-calendar?connect=1" prefetch={false}>Connect Google Calendar for this local session</Link>
+        {calendar === 'connected' && <span role="status"> · Calendar connected.</span>}
+        {calendar === 'error' && <span role="alert"> · Calendar connection failed. Try again.</span>}
+      </p>}
       <div id="add-application" tabIndex={-1}>
         {listing !== undefined && !draft && <p role="status">This listing could not be loaded. You can enter the application details manually.</p>}
         {source.mode === 'error'
@@ -34,6 +40,7 @@ export default async function ApplicationTrackerPage({ searchParams }: {
           : <ApplicationTracker
               key={draft?.sourceId ?? 'tracker'}
               listingDraft={draft}
+              localCalendar={localCalendar}
               materialsAvailable={source.mode !== 'account' || source.materialsAvailable}
               interviewAvailable={source.mode !== 'account' || source.interviewAvailable}
               activityAvailable={source.mode !== 'account' || source.activityAvailable}

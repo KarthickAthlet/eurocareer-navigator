@@ -66,3 +66,7 @@ Run `node --test lib/jobs/ingest-greenhouse.test.mjs lib/jobs/run-queued-board.t
 Use a locally installed Ollama model. Configure Ollama with [cloud features disabled](https://github.com/ollama/ollama/blob/main/docs/faq.mdx) using `OLLAMA_NO_CLOUD=1`, then set `EUROCAREER_OLLAMA_MODEL` to the name of an installed model and restart EuroCareer on localhost. The app sends model requests to the loopback Ollama service only. Leave the setting unset on production hosting.
 
 The worker also supports approved global Lever, Ashby, Personio XML, and Workable job boards. Use a board token of `lever--<board-slug>`, `ashby--<board-slug>`, `personio--<board-slug>`, or `workable--<board-slug>` for new boards. Confirm the employer permits reuse before enabling any board. Test locally with fixtures first. The worker uses the existing lease and snapshot tables, and the tracker can open drafts from these listings.
+
+### Local Google Calendar
+
+For local development, enable the Calendar API in your Google Cloud project and configure a web OAuth client. Register the exact localhost origin from `EUROCAREER_APP_URL` followed by `/api/local-calendar` as its redirect URI. Put the client's ID and secret in your local environment as `EUROCAREER_GOOGLE_CLIENT_ID` and `EUROCAREER_GOOGLE_CLIENT_SECRET`. Start with `npm run dev`, connect from Application tracker, and explicitly add a saved interview date. A date creates an all-day event on your primary calendar without inviting anyone. Reconnect after token expiry or a server restart.
