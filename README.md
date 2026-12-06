@@ -60,3 +60,7 @@ Apply the durable job ingestion migration before running the worker. Configure a
 Use Node 24 or newer. Set `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_JOB_FEED_SECRET_KEY` in the worker environment. The secret must belong to the same project and stay in server-side configuration. Run `node scripts/run-job-feed.mjs` to process one due board. The runner exits cleanly when the queue is empty and reports when a failure has been requeued.
 
 Run `node --test lib/jobs/ingest-greenhouse.test.mjs lib/jobs/run-queued-board.test.mjs` to verify the worker with fixtures.
+
+## Optional local career assistant
+
+Use a locally installed Ollama model. Configure Ollama with [cloud features disabled](https://github.com/ollama/ollama/blob/main/docs/faq.mdx) using `OLLAMA_NO_CLOUD=1`, then set `EUROCAREER_OLLAMA_MODEL` to the name of an installed model and restart EuroCareer on localhost. The app sends model requests to the loopback Ollama service only. Leave the setting unset on production hosting.
