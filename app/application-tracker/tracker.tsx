@@ -38,6 +38,13 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
   const [restoreMessage, setRestoreMessage] = useState('');
   const [storageError, setStorageError] = useState(false);
   const [listingError, setListingError] = useState('');
+  const [incomingNotes, setIncomingNotes] = useState('');
+  useEffect(() => {
+    try {
+      const notes = sessionStorage.getItem('eurocareer.interview-note-draft') ?? '';
+      if (notes.length <= 4000) setIncomingNotes(notes);
+    } catch {}
+  }, []);
   const [editingId, setEditingId] = useState<string | null>(null);
   const roleInputRef = useRef<HTMLInputElement>(null);
   const savedHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -158,6 +165,10 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
       } : {};
       const record = { ...editing, ...interview, ...materials, role, employer, location, listingUrl, nextAction, followUpDate };
       if (await save(applications.map((item) => item.id === editing.id ? record : item), { type: 'edit', record }) === null) return;
+      if (incomingNotes && record.interviewNotes?.includes(incomingNotes)) {
+        try { sessionStorage.removeItem('eurocareer.interview-note-draft'); } catch {}
+        setIncomingNotes('');
+      }
       returnFocusId.current = editing.id;
       setEditingId(null);
       setListingError('');
@@ -315,6 +326,19 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
               <input id="interview-date" name="interview-date" type="date" defaultValue={editing.interviewDate ?? undefined} />{' '}
               <label htmlFor="interview-notes">Preparation notes and questions</label>{' '}
               <textarea id="interview-notes" name="interview-notes" maxLength={4000} defaultValue={editing.interviewNotes ?? undefined} />
+              {incomingNotes && (
+                <button type="button" onClick={(event) => {
+                  const notes = event.currentTarget.form?.elements.namedItem('interview-notes');
+                  if (!(notes instanceof HTMLTextAreaElement) || notes.value.includes(incomingNotes)) return;
+                  const combined = [notes.value, incomingNotes].filter(Boolean).join('\n\n');
+                  if (combined.length > 4000) {
+                    setAccountError('The combined interview notes exceed 4,000 characters. Copy a shorter excerpt to keep.');
+                    return;
+                  }
+                  notes.value = combined;
+                  notes.focus();
+                }}>Insert practice notes</button>
+              )}
             </fieldset>
           )}
           <div className={styles.actions}>
@@ -330,6 +354,9 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
       </form>
 
       <h2 ref={savedHeadingRef} tabIndex={-1}>Saved applications</h2>
+      {incomingNotes && <p role="status">{interviewAvailable
+        ? 'Practice notes are ready. Edit the application you want, insert the notes, and save changes.'
+        : 'Practice notes are ready. This account needs the interview notes migration before it can save them.'}</p>}
       <label htmlFor="restore-applications">Restore from a EuroCareer JSON backup</label>{' '}
       <input
         id="restore-applications"

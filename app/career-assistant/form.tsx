@@ -1,10 +1,12 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { careerTasks, isCareerTask, type CareerTaskId } from '../../lib/ai/career-tasks';
 import type { CareerOutput } from '../../lib/ai/local-provider';
 
 export default function CareerForm() {
+  const router = useRouter();
   const [task, setTask] = useState<CareerTaskId>('fit');
   const [pending, setPending] = useState(false);
   const [rows, setRows] = useState<CareerOutput>([]);
@@ -86,6 +88,24 @@ export default function CareerForm() {
               )}
             </article>
           ))}
+          {(task === 'questions' || task === 'feedback') && (
+            <p><label htmlFor="interview-practice-notes">Practice notes to copy into the application tracker</label>{' '}
+              <textarea id="interview-practice-notes" readOnly rows={8}
+                value={rows.map(({ heading, detail }) => heading + '\n' + detail).join('\n\n')} />{' '}
+              <button type="button" onClick={() => {
+                try {
+                  const notes = rows.map(({ heading, detail }) => heading + '\n' + detail).join('\n\n');
+                  if (notes.length > 4000) {
+                    setError('These notes are longer than 4,000 characters. Copy the portions you want to keep instead.');
+                    return;
+                  }
+                  sessionStorage.setItem('eurocareer.interview-note-draft', notes);
+                  router.push('/application-tracker');
+                } catch {
+                  setError('The notes could not be handed off. Copy the text to your application instead.');
+                }
+              }}>Add to a tracked application</button></p>
+          )}
           {task === 'resume' && selected.length > 0 && (
             <p>
               <label htmlFor="selected-resume-edits">Selected suggestions for your résumé editor</label>{' '}

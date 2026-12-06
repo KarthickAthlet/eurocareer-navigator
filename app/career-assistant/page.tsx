@@ -12,6 +12,7 @@ export default async function CareerAssistant() {
       <h1>Career assistant</h1>
       <p>{model ? `Local model configured: ${model}` : 'The local assistant is turned off.'}</p>
       {model && <CareerForm />}
+      <p><Link href="/application-tracker">Open your application and interview notes</Link></p>
       <p>Enable a local Ollama model to use AI from this computer. The assistant has no paid provider integration.</p>
     </main>
   );
