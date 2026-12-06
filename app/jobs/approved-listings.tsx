@@ -1,3 +1,4 @@
+import { approvedListingSources } from '../application-tracker/listing-draft';
 import Link from 'next/link';
 import { explainListingMatch } from '../../lib/jobs/listing-match';
 import { readProfile } from '../profile/fields';
@@ -40,7 +41,7 @@ export default async function ApprovedListings({ filters }: { filters: Filters }
   const [bookmarkResult, profileResult] = ids.length
     ? await Promise.all([
         client.from('saved_jobs').select('source_id').eq('user_id', user.id)
-          .eq('source', 'greenhouse').in('source_id', ids),
+          .in('source', approvedListingSources).in('source_id', ids),
         client.from('candidate_profiles').select('details').eq('user_id', user.id).maybeSingle(),
       ])
     : [{ data: [], error: null }, { data: null, error: null }];
@@ -80,7 +81,7 @@ export default async function ApprovedListings({ filters }: { filters: Filters }
             <li key={`${job.board_token}:${job.source_id}`}>
               <h3>{job.title}</h3>
               <p>{job.employer} · {job.location ?? 'Location not listed'}</p>
-              <p>Source: Greenhouse · Checked <time dateTime={job.last_seen_at}>{job.last_seen_at.slice(0, 10)}</time> · Sponsorship unknown</p>
+              <p>Source: {job.board_token.startsWith('lever--') ? 'Lever' : job.board_token.startsWith('ashby--') ? 'Ashby' : 'Greenhouse'} · Checked <time dateTime={job.last_seen_at}>{job.last_seen_at.slice(0, 10)}</time> · Sponsorship unknown</p>
               {!profileResult.error && match.hasPreferences && (
                 <details>
                   <summary>{match.location === 'match' ? 'Preferred location matched' :

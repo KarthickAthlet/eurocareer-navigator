@@ -1,3 +1,4 @@
+import { approvedListingSources } from '../../application-tracker/listing-draft';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { serverAuth } from '../../../lib/supabase/server';
@@ -18,7 +19,7 @@ export default async function SavedJobsPage({ searchParams }: {
   const page = typeof requested === 'string' && /^\d{1,4}$/.test(requested) ? Math.max(1, Number(requested)) : 1;
   const offset = (page - 1) * pageSize;
   const { data: rows, error: bookmarksError } = await client.from('saved_jobs')
-    .select('source_id').eq('user_id', user.id).eq('source', 'greenhouse')
+    .select('source_id').eq('user_id', user.id).in('source', approvedListingSources)
     .order('created_at', { ascending: false }).order('source_id')
     .range(offset, offset + pageSize);
 

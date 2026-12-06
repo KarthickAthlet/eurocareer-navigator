@@ -1,12 +1,13 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { approvedListingSource, isApprovedListingId } from '../../application-tracker/listing-draft';
 import { serverAuth } from '../../../lib/supabase/server';
 
 type Result = { error?: string; saved?: boolean };
 
 export async function changeSavedJob(sourceId: string, save: boolean): Promise<Result> {
-  if (typeof sourceId !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,119}:[1-9]\d{0,15}$/.test(sourceId) || typeof save !== 'boolean') {
+  if (!isApprovedListingId(sourceId) || typeof save !== 'boolean') {
     return { error: 'Invalid listing.' };
   }
 
@@ -20,12 +21,13 @@ export async function changeSavedJob(sourceId: string, save: boolean): Promise<R
     if (error || !data) return { error: 'This listing is no longer available to save.' };
   }
 
+  const source = approvedListingSource(sourceId);
   const bookmarks = client.from('saved_jobs');
   const { error } = await (save
-    ? bookmarks.upsert({ user_id: user.id, source: 'greenhouse', source_id: sourceId }, {
+    ? bookmarks.upsert({ user_id: user.id, source, source_id: sourceId }, {
         onConflict: 'user_id,source,source_id', ignoreDuplicates: true,
       })
-    : bookmarks.delete().eq('user_id', user.id).eq('source', 'greenhouse').eq('source_id', sourceId));
+    : bookmarks.delete().eq('user_id', user.id).eq('source', source).eq('source_id', sourceId));
   if (error) return { error: 'Your saved jobs could not be updated. Please try again.' };
   revalidatePath('/jobs');
   revalidatePath('/jobs/saved');

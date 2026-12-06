@@ -64,3 +64,5 @@ Run `node --test lib/jobs/ingest-greenhouse.test.mjs lib/jobs/run-queued-board.t
 ## Optional local career assistant
 
 Use a locally installed Ollama model. Configure Ollama with [cloud features disabled](https://github.com/ollama/ollama/blob/main/docs/faq.mdx) using `OLLAMA_NO_CLOUD=1`, then set `EUROCAREER_OLLAMA_MODEL` to the name of an installed model and restart EuroCareer on localhost. The app sends model requests to the loopback Ollama service only. Leave the setting unset on production hosting.
+
+The worker also supports approved global Lever and Ashby job boards. Use a board token of `lever--<board-slug>` or `ashby--<board-slug>` for new boards. Confirm the employer permits reuse before enabling any board. Test locally with fixtures first. The worker uses the existing lease and snapshot tables, and the tracker can open drafts from these listings.
