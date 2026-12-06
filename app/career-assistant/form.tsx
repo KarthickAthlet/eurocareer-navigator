@@ -9,6 +9,7 @@ export default function CareerForm() {
   const [pending, setPending] = useState(false);
   const [rows, setRows] = useState<CareerOutput>([]);
   const [error, setError] = useState('');
+  const [draftText, setDraftText] = useState('');
   const [selected, setSelected] = useState<number[]>([]);
   const config = careerTasks[task];
 
@@ -18,6 +19,7 @@ export default function CareerForm() {
     setPending(true);
     setRows([]);
     setSelected([]);
+    setDraftText('');
     setError('');
     try {
       const response = await fetch('/api/career-assistant', {
@@ -29,6 +31,9 @@ export default function CareerForm() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
       setRows(result.rows);
+      if (task === 'draft') {
+        setDraftText((result.rows as CareerOutput).map(({ heading, detail }) => heading + '\n\n' + detail).join('\n\n'));
+      }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'The local assistant is unavailable.');
     } finally {
@@ -64,7 +69,11 @@ export default function CareerForm() {
       {rows.length > 0 && (
         <section aria-label="Assistant results">
           <h2>Review the result</h2>
-          {rows.map(({ heading, detail, postingExcerpt, contextExcerpt }, index) => (
+          {task === 'draft' && (
+            <p><label htmlFor="application-message-draft">Editable application message</label>{' '}
+              <textarea id="application-message-draft" rows={12} value={draftText} onChange={(event) => setDraftText(event.target.value)} /></p>
+          )}
+          {task !== 'draft' && rows.map(({ heading, detail, postingExcerpt, contextExcerpt }, index) => (
             <article key={index}>
               <h3>{heading}</h3>
               <p style={{ whiteSpace: 'pre-wrap' }}>{detail}</p>

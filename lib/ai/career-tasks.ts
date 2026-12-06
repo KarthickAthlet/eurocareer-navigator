@@ -18,6 +18,12 @@ export const careerTasks = {
     requiresContext: true,
     instruction: 'Suggest specific résumé edits for this role. For each row, give a proposed line and a reason. Include contextExcerpt as the exact original line supporting the suggestion. If evidence is missing, ask a question instead of drafting a factual claim. Preserve all dates, metrics and seniority.',
   },
+  draft: {
+    title: 'Draft an application message',
+    contextLabel: 'Message type and facts to use (cover letter, recruiter note, or follow-up)',
+    requiresContext: true,
+    instruction: 'Write one concise application message in the requested format. Return one row with the subject as heading and the draft as detail. Use only the supplied facts, use square-bracket placeholders for unknown names or missing details, and avoid invented commitments or dates.',
+  },
 } satisfies Record<string, CareerTask>;
 
 export type CareerTaskId = keyof typeof careerTasks;
