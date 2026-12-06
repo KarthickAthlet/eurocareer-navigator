@@ -24,6 +24,18 @@ export const careerTasks = {
     requiresContext: true,
     instruction: 'Write one concise application message in the requested format. Return one row with the subject as heading and the draft as detail. Use only the supplied facts, use square-bracket placeholders for unknown names or missing details, and avoid invented commitments or dates.',
   },
+  questions: {
+    title: 'Generate interview practice questions',
+    contextLabel: 'Interview stage or skills to practice (optional)',
+    requiresContext: false,
+    instruction: 'Generate five concrete interview questions for the role. For each question, explain what to cover in a practice answer, based on the job posting. Do not claim these are questions the employer will actually ask.',
+  },
+  feedback: {
+    title: 'Review an interview practice answer',
+    contextLabel: 'Interview question and your practice answer',
+    requiresContext: true,
+    instruction: 'Give feedback on a practice answer. Identify clear parts, missing detail, and one specific way to improve each example. Flag missing facts and do not add outcomes, employers, or skills that the answer does not support.',
+  },
 } satisfies Record<string, CareerTask>;
 
 export type CareerTaskId = keyof typeof careerTasks;
