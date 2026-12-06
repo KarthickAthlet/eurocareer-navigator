@@ -9,6 +9,7 @@ export default function CareerForm() {
   const [pending, setPending] = useState(false);
   const [rows, setRows] = useState<CareerOutput>([]);
   const [error, setError] = useState('');
+  const [selected, setSelected] = useState<number[]>([]);
   const config = careerTasks[task];
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -16,6 +17,7 @@ export default function CareerForm() {
     const data = new FormData(event.currentTarget);
     setPending(true);
     setRows([]);
+    setSelected([]);
     setError('');
     try {
       const response = await fetch('/api/career-assistant', {
@@ -68,8 +70,20 @@ export default function CareerForm() {
               <p style={{ whiteSpace: 'pre-wrap' }}>{detail}</p>
               {postingExcerpt && <p>Posting excerpt: <q>{postingExcerpt}</q></p>}
               {contextExcerpt && <p>Your evidence: <q>{contextExcerpt}</q></p>}
+              {task === 'resume' && contextExcerpt && (
+                <label><input type="checkbox" checked={selected.includes(index)} onChange={(event) =>
+                  setSelected((prior) => event.target.checked ? [...prior, index] : prior.filter((i) => i !== index))
+                } /> Keep this suggestion</label>
+              )}
             </article>
           ))}
+          {task === 'resume' && selected.length > 0 && (
+            <p>
+              <label htmlFor="selected-resume-edits">Selected suggestions for your résumé editor</label>{' '}
+              <textarea id="selected-resume-edits" readOnly rows={6}
+                value={rows.filter((_, index) => selected.includes(index)).map(({ heading, detail }) => heading + '\n' + detail).join('\n\n')} />
+            </p>
+          )}
         </section>
       )}
     </section>
