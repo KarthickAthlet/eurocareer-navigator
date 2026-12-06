@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import OfferComparison from './comparison';
 import PermitSalaryCheck from './permit-salary-check';
+import TakeHomeComparison from './take-home-comparison';
 
 export const metadata: Metadata = { title: "Review an offer | EuroCareer Navigator" };
 
@@ -18,6 +19,7 @@ export default function Page() {
       </ul>
       <OfferComparison />
       <PermitSalaryCheck />
+      <TakeHomeComparison />
     </main>
   );
 }
