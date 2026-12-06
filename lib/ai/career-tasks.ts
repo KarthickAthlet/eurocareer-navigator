@@ -12,6 +12,12 @@ export const careerTasks = {
     requiresContext: true,
     instruction: 'Compare the posting requirements with my experience. Summarize supported matches, missing evidence, and questions to ask. Provide exact excerpts for each match as evidence. Give no hiring prediction or eligibility conclusion. Describe visa sponsorship as unknown unless explicitly stated in the posting.',
   },
+  resume: {
+    title: 'Suggest résumé edits',
+    contextLabel: 'Résumé text or bullets you want to tailor',
+    requiresContext: true,
+    instruction: 'Suggest specific résumé edits for this role. For each row, give a proposed line and a reason. Include contextExcerpt as the exact original line supporting the suggestion. If evidence is missing, ask a question instead of drafting a factual claim. Preserve all dates, metrics and seniority.',
+  },
 } satisfies Record<string, CareerTask>;
 
 export type CareerTaskId = keyof typeof careerTasks;
