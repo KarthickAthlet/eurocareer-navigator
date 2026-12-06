@@ -32,6 +32,7 @@ export default async function JobsPage({ searchParams }: {
         </ul>
       </nav>
 
+      <p><Link href="/jobs/remote" prefetch={false}>Browse recent remote jobs in Europe</Link></p>
       <ApprovedListings filters={await searchParams} />
 
       <section aria-labelledby="job-boards">
