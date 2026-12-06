@@ -10,6 +10,7 @@ export type Application = {
   role: string;
   employer: string;
   status: Status;
+  createdAt?: string;
   location?: string;
   activity?: ActivityEvent[];
   interviewDate?: string | null;
@@ -27,6 +28,7 @@ export function isApplication(value: unknown): value is Application {
   return typeof item.id === 'string' &&
     typeof item.role === 'string' &&
     typeof item.employer === 'string' &&
+    (item.createdAt === undefined || (typeof item.createdAt === 'string' && Number.isFinite(Date.parse(item.createdAt)))) &&
     (item.location === undefined || (typeof item.location === 'string' && item.location.length <= 120)) &&
     (item.activity === undefined || (Array.isArray(item.activity) && item.activity.length <= 200 && item.activity.every(isActivityEvent))) &&
     (item.interviewDate == null || (typeof item.interviewDate === 'string' && calendarDate(item.interviewDate) !== null)) &&
