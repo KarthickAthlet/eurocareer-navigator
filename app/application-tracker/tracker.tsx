@@ -26,7 +26,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
     if (listingDraft) return;
     const capture = readCapture(window.location.hash);
     if (!capture) return;
-    setDraft({ ...capture, employer: '', sourceId: 'bookmark-capture' });
+    setDraft({ ...capture, sourceId: 'link-capture' });
     window.history.replaceState(window.history.state, '', '#add-application');
   }, [listingDraft]);
   const accountMode = initialApplications !== null;
@@ -291,7 +291,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
           <input id="employer" name="employer" defaultValue={editing ? editing.employer : draft?.employer} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
           {locationAvailable && (<>
             <label htmlFor="application-location">Location (optional)</label>{' '}
-            <input id="application-location" name="location" maxLength={120} defaultValue={editing?.location} />{' '}
+            <input id="application-location" name="location" maxLength={120} defaultValue={editing ? editing.location : draft?.location} />{' '}
           </>)}
           <label htmlFor="next-action">Next action (optional)</label>{' '}
           <input id="next-action" name="next-action" maxLength={160} defaultValue={editing?.nextAction} />{' '}

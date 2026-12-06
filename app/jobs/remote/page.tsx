@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { unstable_cache } from 'next/cache';
 import Link from 'next/link';
+import RemoteList from './remote-list';
 import { connection } from 'next/server';
-import { parseJobicyFeed } from '../../../lib/jobs/jobicy';
+import { filterActiveListings, parseJobicyFeed } from '../../../lib/jobs/jobicy';
 
 export const metadata: Metadata = { title: 'Remote jobs in Europe | EuroCareer Navigator' };
 
@@ -13,8 +14,18 @@ const currentListings = unstable_cache(async () => {
     headers: { Accept: 'application/json' },
   });
   if (!response.ok) throw new Error('Jobicy feed request failed');
-  return { listings: parseJobicyFeed(await response.json()), checkedAt: new Date().toISOString() };
-}, ['jobicy-europe-remote-v1'], { revalidate: 3600 });
+  const listings = parseJobicyFeed(await response.json());
+  if (!listings.length) return { listings, checkedAt: new Date().toISOString() };
+
+  // The public API's fair-use limit is one request per second per IP.
+  await new Promise((resolve) => setTimeout(resolve, 1100));
+  const statusUrl = new URL('https://jobicy.com/api/jobs/status');
+  statusUrl.searchParams.set('ids', listings.map(({ id }) => id).join(','));
+  const statuses = await fetch(statusUrl, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+  if (!statuses.ok) throw new Error('Jobicy availability check failed');
+  const payload: unknown = await statuses.json();
+  return { listings: filterActiveListings(listings, payload), checkedAt: new Date().toISOString() };
+}, ['jobicy-europe-remote-v2'], { revalidate: 3600 });
 
 export default async function RemoteJobs() {
   await connection();
@@ -27,17 +38,7 @@ export default async function RemoteJobs() {
       {result === null ? <p role="alert">Jobicy listings are temporarily unavailable. Try again later.</p> : (
         <>
           <p>Feed last fetched <time dateTime={result.checkedAt}>{result.checkedAt.slice(0, 16).replace('T', ' ')} UTC</time>.</p>
-          {result.listings.length === 0 ? <p>No recent vacancies were returned.</p> : (
-            <ul>
-              {result.listings.map((job) => (
-                <li key={job.id}>
-                  <h2>{job.title}</h2>
-                  <p>{job.company} · {job.region}</p>
-                  <a href={job.url} aria-label={`View ${job.title} at ${job.company} on Jobicy`}>View on Jobicy</a>
-                </li>
-              ))}
-            </ul>
-          )}
+          {result.listings.length === 0 ? <p>No recent vacancies were returned.</p> : <RemoteList listings={result.listings} />}
         </>
       )}
     </main>
