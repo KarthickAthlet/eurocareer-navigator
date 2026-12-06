@@ -19,6 +19,7 @@ export default function Page() {
       </ul>
       <p><Link href="/application-tracker#add-application">Save a job from a link</Link></p>
       <p><Link href="/follow-ups?view=today">Open daily review</Link></p>
+      <p><Link href="/career-assistant">Open career assistant</Link></p>
       <QuickCaptureBookmark />
       <SearchShortcuts />
       <SavedSearches />

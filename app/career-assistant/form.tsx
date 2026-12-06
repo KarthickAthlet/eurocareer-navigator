@@ -1,0 +1,77 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import { careerTasks, isCareerTask, type CareerTaskId } from '../../lib/ai/career-tasks';
+import type { CareerOutput } from '../../lib/ai/local-provider';
+
+export default function CareerForm() {
+  const [task, setTask] = useState<CareerTaskId>('fit');
+  const [pending, setPending] = useState(false);
+  const [rows, setRows] = useState<CareerOutput>([]);
+  const [error, setError] = useState('');
+  const config = careerTasks[task];
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setPending(true);
+    setRows([]);
+    setError('');
+    try {
+      const response = await fetch('/api/career-assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ task, posting: data.get('posting'), context: data.get('context') }),
+        signal: AbortSignal.timeout(65000),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      setRows(result.rows);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'The local assistant is unavailable.');
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <section aria-labelledby="career-task">
+      <h2 id="career-task">Work on a posting</h2>
+      <p>When you submit, the two fields below are sent to Ollama on this computer. Review the results before using them.</p>
+      <form onSubmit={submit}>
+        <fieldset disabled={pending}>
+          <p><label htmlFor="career-task-choice">Task</label>{' '}
+            <select id="career-task-choice" value={task} onChange={(event) => {
+              if (isCareerTask(event.target.value)) {
+                setTask(event.target.value);
+                setRows([]);
+                setError('');
+              }
+            }}>
+              {Object.entries(careerTasks).map(([value, { title }]) => <option key={value} value={value}>{title}</option>)}
+            </select></p>
+          <p><label htmlFor="career-posting">Job description</label>{' '}
+            <textarea style={{ display: 'block', width: '100%', resize: 'vertical' }} id="career-posting" name="posting" required maxLength={8000} rows={8} /></p>
+          <p><label htmlFor="career-context">{config.contextLabel}</label>{' '}
+            <textarea style={{ display: 'block', width: '100%', resize: 'vertical' }} id="career-context" name="context" required={config.requiresContext} maxLength={5000} rows={6} /></p>
+          <button type="submit">Run local assistant</button>
+        </fieldset>
+      </form>
+      {pending && <p role="status">The local model is working…</p>}
+      {error && <p role="alert">{error}</p>}
+      {rows.length > 0 && (
+        <section aria-label="Assistant results">
+          <h2>Review the result</h2>
+          {rows.map(({ heading, detail, postingExcerpt, contextExcerpt }, index) => (
+            <article key={index}>
+              <h3>{heading}</h3>
+              <p style={{ whiteSpace: 'pre-wrap' }}>{detail}</p>
+              {postingExcerpt && <p>Posting excerpt: <q>{postingExcerpt}</q></p>}
+              {contextExcerpt && <p>Your evidence: <q>{contextExcerpt}</q></p>}
+            </article>
+          ))}
+        </section>
+      )}
+    </section>
+  );
+}
