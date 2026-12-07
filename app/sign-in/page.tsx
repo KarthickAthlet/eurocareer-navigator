@@ -1,10 +1,17 @@
+import type { Metadata } from 'next';
 import { authConfig } from '../../lib/supabase/config';
+import { redirect } from 'next/navigation';
+import { serverAuth } from '../../lib/supabase/server';
 import { signIn } from '../auth/actions';
 
 export const dynamic = 'force-dynamic';
 
+export const metadata: Metadata = { title: 'Sign in | EuroCareer Navigator' };
+
 export default async function SignIn({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const configured = authConfig();
+  const client = configured ? await serverAuth() : null;
+  if (client && (await client.auth.getUser()).data.user) redirect('/account');
   const { error } = await searchParams;
 
   return (

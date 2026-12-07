@@ -1,8 +1,11 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { configuredHostedModel } from '../../lib/ai/hosted-provider';
 import CareerForm from './form';
 import { connection } from 'next/server';
 import { configuredLocalModel } from '../../lib/ai/local-provider';
+
+export const metadata: Metadata = { title: 'Career assistant | EuroCareer Navigator' };
 
 export default async function CareerAssistant() {
   await connection();
