@@ -8,6 +8,7 @@ import { readCapture } from './capture';
 import type { ListingDraft } from './listing-draft';
 import styles from './tracker.module.css';
 import AddToCalendar from './add-to-calendar';
+import LocalGmail from './local-gmail';
 import Pipeline from './pipeline';
 import { calendarDate, followUpCalendar } from '../../lib/jobs/follow-up-calendar';
 
@@ -120,7 +121,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
     return change.type === 'import' ? change.records.length : 1;
   }
 
-  function recordActivity(application: Application, event: ActivityEvent) {
+  function recordActivity(application: Application, event: ActivityEvent, useRecordedReplyDate = false) {
     const next = currentApplications.current.map((item) => item.id === application.id ? {
       ...item,
       status: event.kind === 'status' ? event.status : item.status,
@@ -128,7 +129,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
     } : item);
     const change = event.kind === 'status'
       ? { type: 'status' as const, id: application.id, status: event.status, includeActivity: activityAvailable }
-      : { type: 'reply' as const, id: application.id };
+      : { type: 'reply' as const, id: application.id, ...(useRecordedReplyDate ? { at: event.at } : {}) };
     void save(next, change);
   }
 
@@ -459,6 +460,11 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                     {application.applicationAnswers && <p className={styles.interviewNotes}>{application.applicationAnswers}</p>}
                   </details>
                 )}
+                {localCalendar && activityAvailable && <LocalGmail id={application.id} label={application.role} onReply={(at) => {
+                  const current = currentApplications.current.find(({ id }) => id === application.id);
+                  if (!current || current.activity?.some((event) => event.kind === 'reply' && Date.parse(event.at) >= Date.parse(at))) return;
+                  recordActivity(current, { kind: 'reply', at }, true);
+                }} />}
                 {(application.interviewDate || application.interviewNotes) && (
                   <details>
                     <summary>Interview preparation</summary>

@@ -10,7 +10,7 @@ type Change =
   | { type: 'add' | 'import'; records: Application[] }
   | { type: 'edit'; record: Application }
   | { type: 'status'; id: string; status: Application['status']; includeActivity?: boolean }
-  | { type: 'reply'; id: string }
+  | { type: 'reply'; id: string; at?: string }
   | { type: 'remove'; id: string };
 
 function validId(value: unknown) {
@@ -92,7 +92,10 @@ export async function changeAccountApplications(change: Change): Promise<{ ids: 
       mutation = table.update({ status: change.status });
       break;
     case 'reply':
-      mutation = table.update({ last_reply_at: new Date().toISOString() });
+      const at = change.at === undefined ? new Date().toISOString() : change.at;
+      if (typeof at !== 'string' || !Number.isFinite(Date.parse(at)) || Date.parse(at) > Date.now()) return { error: 'Invalid reply date.' };
+      mutation = table.update({ last_reply_at: at });
+      if (change.at !== undefined) mutation = mutation.or(`last_reply_at.is.null,last_reply_at.lt.${new Date(at).toISOString()}`);
       break;
     case 'remove':
       mutation = table.delete();
