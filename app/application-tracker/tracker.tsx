@@ -14,8 +14,8 @@ import LocalDescription, { descriptionKey } from './local-description';
 import Pipeline from './pipeline';
 import { calendarDate, followUpCalendar } from '../../lib/jobs/follow-up-calendar';
 
-import { listingLink, parseApplicationBackup } from './backup';
-import { readApplications, statuses, writeApplications, type Application } from './application-storage';
+import { inspectApplicationBackup, listingLink } from './backup';
+import { readApplications, resetApplicationStorage, statuses, unreadableApplications, validRecord, writeApplications, type Application } from './application-storage';
 
 export default function ApplicationTracker({ initialApplications, listingDraft, localCalendar, locationAvailable, activityAvailable, interviewAvailable, materialsAvailable }: {
   initialApplications: Application[] | null;
@@ -43,6 +43,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
   const [accountError, setAccountError] = useState('');
   const [restoreMessage, setRestoreMessage] = useState('');
   const [storageError, setStorageError] = useState(false);
+  const [storageBlocked, setStorageBlocked] = useState(false);
   const [listingError, setListingError] = useState('');
   const [incomingNotes, setIncomingNotes] = useState('');
   const [localResumeTitles, setLocalResumeTitles] = useState<string[]>([]);
@@ -90,7 +91,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
       currentApplications.current = readApplications();
       setApplications(currentApplications.current);
     } catch {
-      setApplications([]);
+      setStorageBlocked(true);
       setStorageError(true);
     }
   }, [accountMode]);
@@ -122,13 +123,15 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
         setPending(false);
       }
     }
-    currentApplications.current = next;
-    setApplications(next);
+    if (storageBlocked) return null;
     try {
       writeApplications(next);
+      currentApplications.current = next;
+      setApplications(next);
       setStorageError(false);
     } catch {
       setStorageError(true);
+      return null;
     }
     return change.type === 'import' ? change.records.length : 1;
   }
@@ -162,7 +165,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
       return;
     }
 
-    if (!editing && listingUrl && applications.some((item) => listingLink(item.listingUrl) === listingUrl)) {
+    if (listingUrl && applications.some((item) => item.id !== editing?.id && listingLink(item.listingUrl) === listingUrl)) {
       setListingError('This job link is already in your tracker. Update the saved application below.');
       return;
     }
@@ -216,34 +219,57 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
     input.value = '';
     if (!file) return;
 
-    let imported: Application[];
     try {
-      const backup = parseApplicationBackup(await file.text());
+      const backup = inspectApplicationBackup(await file.text());
       if (backup === null) {
         setRestoreMessage('Choose a valid EuroCareer JSON export. Your applications were not changed.');
         return;
       }
-      imported = backup;
+      await importApplications(backup.records, backup.invalidRows);
     } catch {
       setRestoreMessage('The backup could not be read. Your applications were not changed.');
-      return;
     }
-
-    await importApplications(imported);
   }
 
-  async function importApplications(imported: Application[]) {
+  async function importApplications(imported: Application[], invalidRows: number[] = []) {
     if (saving.current) return;
     setRestoreMessage('');
     const existing = currentApplications.current;
-    const ids = new Set(existing.map((item) => item.id));
+    const ids = new Set(existing.map((item) => item.id.toLowerCase()));
+    const invalid: string[] = [];
+    let duplicates = 0;
     const additions = imported.filter((item) => {
-      if (ids.has(item.id)) return false;
-      ids.add(item.id);
+      const id = item.id.toLowerCase();
+      if (ids.has(id)) {
+        duplicates += 1;
+        return false;
+      }
+      const label = `${item.role} at ${item.employer}`;
+      if (accountMode && !validRecord(item)) {
+        invalid.push(label);
+        return false;
+      }
+      ids.add(id);
       return true;
     });
-    const count = additions.length ? await save([...existing, ...additions], { type: 'import', records: additions }) : 0;
-    if (count !== null) setRestoreMessage(`Imported ${count} applications. Skipped ${imported.length - count} duplicates.`);
+    let count = 0;
+    let failed = false;
+    for (let offset = 0; offset < additions.length; offset += 100) {
+      const records = additions.slice(offset, offset + 100);
+      const saved = await save([...currentApplications.current, ...records], { type: 'import', records });
+      if (saved === null) {
+        failed = true;
+        break;
+      }
+      count += saved;
+      duplicates += records.length - saved;
+    }
+    setRestoreMessage([
+      `Imported ${count} ${count === 1 ? 'application' : 'applications'}. Skipped ${duplicates} duplicates.`,
+      invalidRows.length ? `Skipped unreadable backup rows: ${invalidRows.join(', ')}. Your original file still has them.` : '',
+      invalid.length ? `Could not import ${invalid.length} records with invalid account fields: ${invalid.join(', ')}. Correct them in the original backup or browser tracker and retry.` : '',
+      failed ? 'Import stopped on a save error. Retry with the same source to continue.' : '',
+    ].filter(Boolean).join(' '));
   }
 
   function downloadFile(data: string, type: string, filename: string) {
@@ -307,7 +333,30 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
           setRestoreMessage('Browser applications could not be read.');
         }
       }}>Import applications from this browser</button></p>}
-      {storageError && <p role="alert">Browser storage could not be read or written. Changes may disappear when you leave this page.</p>}
+      {storageError && <p role="alert">{storageBlocked ? 'Saved applications could not be read. Saving is paused until you recover or reset the original data.' : 'Browser storage could not be updated. Your previous applications are still displayed.'}</p>}
+      {storageBlocked && <div>
+        <button type="button" onClick={() => {
+          try {
+            const raw = unreadableApplications();
+            if (raw !== null) downloadFile(raw, 'text/plain', 'eurocareer-applications-recovery.txt');
+            else setRestoreMessage('No saved application data could be accessed.');
+          } catch {
+            setRestoreMessage('Browser storage is unavailable.');
+          }
+        }}>Download original data</button>{' '}
+        <button type="button" onClick={() => {
+          if (!window.confirm('Reset the tracker in this browser? Download the original data first if you want to recover it.')) return;
+          try {
+            resetApplicationStorage();
+            currentApplications.current = [];
+            setApplications([]);
+            setStorageBlocked(false);
+            setStorageError(false);
+          } catch {
+            setRestoreMessage('Browser storage could not be reset.');
+          }
+        }}>Reset browser tracker</button>
+      </div>}
       <form key={editing?.id ?? draft?.sourceId ?? "add"} onSubmit={submitApplication}>
         <fieldset className={styles.fields} disabled={applications === null || pending}>
           <legend>{editing ? "Edit application" : "Add an application"}</legend>
@@ -509,7 +558,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                     {application.activity?.length ? (
                       <ul>{[...application.activity].reverse().map((event, index) => (
                         <li key={`${event.at}:${index}`}>
-                          <time dateTime={event.at}>{new Date(event.at).toISOString().slice(0, 10)}</time>
+                          <time dateTime={event.at}>{new Date(event.at).toLocaleDateString()}</time>
                           {' · '}{event.kind === 'reply' ? 'Reply received' : `Status changed to ${event.status}`}
                         </li>
                       ))}</ul>
@@ -534,6 +583,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                     aria-label={`Remove ${application.role} at ${application.employer}`}
                     disabled={pending}
                     onClick={async () => {
+                      if (!window.confirm(`Remove ${application.role} at ${application.employer}?`)) return;
                       if (await save(applications.filter((item) => item.id !== application.id), { type: 'remove', id: application.id }) === null) return;
                       try { localStorage.removeItem(descriptionKey(application.id)); } catch {}
                       if (editing?.id === application.id) {

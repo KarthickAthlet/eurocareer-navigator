@@ -57,6 +57,7 @@ export default function InterviewPractice() {
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
       setDrafts(next);
+      setDirty(false);
       setMessage('Practice notes saved in this browser.');
     } catch {
       setMessage('Practice notes could not be saved.');
@@ -64,6 +65,7 @@ export default function InterviewPractice() {
   }
 
   const draft = drafts?.[prompt.id];
+  const [dirty, setDirty] = useState(false);
 
   return (
     <section aria-labelledby="interview-practice">
@@ -71,6 +73,8 @@ export default function InterviewPractice() {
       <p>Save notes and a self-review for each prompt in this browser. Save before switching topics.</p>
       <label htmlFor="practice-topic">Topic</label>{' '}
       <select id="practice-topic" value={selected} onChange={(event) => {
+        if (dirty && !window.confirm('Discard unsaved changes to this answer?')) return;
+        setDirty(false);
         setSelected(event.currentTarget.value);
         setMessage('');
       }}>
@@ -79,7 +83,7 @@ export default function InterviewPractice() {
       <h3>{prompt.title}</h3>
       <p>{prompt.question}</p>
       {drafts && (
-        <form key={prompt.id} onSubmit={save}>
+        <form key={prompt.id} onChange={() => setDirty(true)} onSubmit={save}>
           <p>
             <label htmlFor="practice-notes">Answer notes</label><br />
             <textarea id="practice-notes" name="practice-notes" rows={6} maxLength={6000} defaultValue={draft?.notes} />

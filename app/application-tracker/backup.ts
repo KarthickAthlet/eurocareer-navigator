@@ -21,11 +21,21 @@ function isBackupApplication(value: unknown): value is Application {
       calendarDate(value.followUpDate) !== null);
 }
 
-
-export function parseApplicationBackup(json: string): Application[] | null {
+export function inspectApplicationBackup(json: string): { records: Application[]; invalidRows: number[] } | null {
   const value: unknown = JSON.parse(json);
   if (value === null || typeof value !== 'object') return null;
   const backup = value as { version?: unknown; applications?: unknown };
-  return backup.version === 1 && Array.isArray(backup.applications) && backup.applications.every(isBackupApplication)
-    ? backup.applications : null;
+  if (backup.version !== 1 || !Array.isArray(backup.applications)) return null;
+  const records: Application[] = [];
+  const invalidRows: number[] = [];
+  for (const [index, record] of backup.applications.entries()) {
+    if (isBackupApplication(record)) records.push(record);
+    else invalidRows.push(index + 1);
+  }
+  return { records, invalidRows };
+}
+
+export function parseApplicationBackup(json: string): Application[] | null {
+  const backup = inspectApplicationBackup(json);
+  return backup && !backup.invalidRows.length ? backup.records : null;
 }

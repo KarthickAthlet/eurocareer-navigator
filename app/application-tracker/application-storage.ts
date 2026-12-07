@@ -3,6 +3,7 @@ import { isActivityEvent, type ActivityEvent } from './activity.ts';
 import { calendarDate } from '../../lib/jobs/follow-up-calendar.ts';
 
 const storageKey = 'eurocareer.applications';
+const recoveryKey = 'eurocareer.applications.recovery';
 export const statuses = ['Saved', 'Applied', 'Interviewing', 'Offer', 'Closed'] as const;
 type Status = (typeof statuses)[number];
 export type Application = {
@@ -39,10 +40,50 @@ export function isApplication(value: unknown): value is Application {
 }
 
 export function readApplications(): Application[] {
-  const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
-  return Array.isArray(saved) ? saved.filter(isApplication) : [];
+  const raw = localStorage.getItem(storageKey);
+  try {
+    const saved: unknown = JSON.parse(raw ?? '[]');
+    if (!Array.isArray(saved) || !saved.every(isApplication)) throw new Error('Invalid applications');
+    return saved;
+  } catch (error) {
+    if (raw !== null && localStorage.getItem(recoveryKey) === null) localStorage.setItem(recoveryKey, raw);
+    throw error;
+  }
+}
+
+export function unreadableApplications() {
+  return localStorage.getItem(storageKey);
+}
+
+export function resetApplicationStorage() {
+  localStorage.removeItem(storageKey);
 }
 
 export function writeApplications(applications: Application[]) {
+  readApplications();
   localStorage.setItem(storageKey, JSON.stringify(applications));
+}
+
+export function validId(value: unknown) {
+  return typeof value === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
+}
+
+function validListing(value: unknown) {
+  if (value === undefined) return true;
+  if (typeof value !== 'string' || value.length > 2048 || /\s/.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
+export function validRecord(record: unknown): record is Application {
+  return isApplication(record) && validId(record.id) &&
+    record.role.trim().length >= 1 && record.role.length <= 120 &&
+    record.employer.trim().length >= 1 && record.employer.length <= 120 &&
+    validListing(record.listingUrl) &&
+    (record.nextAction === undefined || (typeof record.nextAction === 'string' && record.nextAction.length <= 160)) &&
+    (record.followUpDate === undefined || calendarDate(record.followUpDate) !== null);
 }
