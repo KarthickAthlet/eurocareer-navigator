@@ -11,7 +11,7 @@ npm run dev
 
 ## Release smoke check
 
-Run `npm run typecheck` and `npm run build`. On the production deployment, use a fresh browser profile and sample data to check the following.
+Run `npm run typecheck`, `npm test` and `npm run build`. On the production deployment, use a fresh browser profile and sample data to check the following.
 
 - Open the homepage, follow a career guide, and use the shared navigation to find the jobs page.
 - Open a job source and use the save link to reach the tracker form. Add a sample role with a listing URL and a follow-up due today.
@@ -51,13 +51,13 @@ Apply the files in `supabase/migrations` to a local Supabase project. Run the tw
 psql "$LOCAL_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/account_data_isolation.sql
 ```
 
-The test inserts two local test users, switches to the authenticated and anonymous database roles, and rolls back its rows. SQL migrations are the source of truth for database policies and constraints. The Drizzle mappings in `lib/db/schema.ts` provide application types.
+The test inserts two local test users, switches to the authenticated and anonymous database roles, and rolls back its rows. SQL migrations are the source of truth for database policies and constraints.
 
 ## Job feed worker
 
 Apply the durable job ingestion migration before running the worker. Configure a Greenhouse board only after confirming listing reuse rights. Boards default to disabled.
 
-Use Node 24 or newer. Set `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_JOB_FEED_SECRET_KEY` in the worker environment. The secret must belong to the same project and stay in server-side configuration. Run `node scripts/run-job-feed.mjs` to process one due board. The runner exits cleanly when the queue is empty and reports when a failure has been requeued.
+Use a supported Node.js release at or above 22.18.0. Set `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_JOB_FEED_SECRET_KEY` in the worker environment. The secret must belong to the same project and stay in server-side configuration. Run `node scripts/run-job-feed.mjs` to process one due board. The runner exits cleanly when the queue is empty and reports when a failure has been requeued.
 
 Run `node --test lib/jobs/ingest-greenhouse.test.mjs lib/jobs/run-queued-board.test.mjs` to verify the worker with fixtures.
 
