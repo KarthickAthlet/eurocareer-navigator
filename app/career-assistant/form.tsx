@@ -60,8 +60,10 @@ export default function CareerForm({ localEnabled = true, hostedEnabled = false 
         body: JSON.stringify({ provider, allowHosted: data.get('allow-hosted') === 'on', task, posting: data.get('posting'), context: data.get('context') }),
         signal: AbortSignal.timeout(65000),
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error);
+      const result = await response.json().catch(() => null);
+      if (!result || typeof result !== 'object') throw new Error('The assistant returned an unreadable response. Please try again.');
+      if (!response.ok) throw new Error(typeof result.error === 'string' ? result.error : 'The assistant is unavailable.');
+      if (!Array.isArray(result.rows)) throw new Error('The assistant returned no usable results.');
       setRows(result.rows);
       if (task === 'draft') {
         setDraftText((result.rows as CareerOutput).map(({ heading, detail }) => heading + '\n\n' + detail).join('\n\n'));

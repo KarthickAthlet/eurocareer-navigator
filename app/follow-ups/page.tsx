@@ -1,10 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { accountApplications } from '../application-tracker/account-storage';
 import WeeklyReview from './weekly';
 import FollowUpAgenda from './agenda';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = { title: 'Follow-ups | EuroCareer Navigator' };
 
 export default async function FollowUpsPage({ searchParams }: {
   searchParams: Promise<{ view?: string | string[] }>;
@@ -13,7 +15,6 @@ export default async function FollowUpsPage({ searchParams }: {
   const daily = view === 'today';
   const weekly = view === 'week';
   const source = await accountApplications();
-  if (source.mode === 'signed-out') redirect('/sign-in');
 
   return (
     <main>

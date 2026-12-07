@@ -1,16 +1,26 @@
-import { redirect } from 'next/navigation';
+import type { Metadata } from 'next';
 import { serverAuth } from '../../lib/supabase/server';
 import ProfileEditor from './editor';
 import { readProfile } from './fields';
 
 export const dynamic = 'force-dynamic';
 
+export const metadata: Metadata = { title: 'Candidate profile | EuroCareer Navigator' };
+
 export default async function CandidateProfile() {
   const client = await serverAuth();
   if (!client) return <ProfileEditor mode="browser" initialProfile={readProfile(null)} />;
 
   const { data: { user }, error: authError } = await client.auth.getUser();
-  if (authError || !user) redirect('/sign-in');
+  if (!user && (!authError || authError.name === 'AuthSessionMissingError')) {
+    return <ProfileEditor mode="browser" initialProfile={readProfile(null)} />;
+  }
+  if (authError || !user) return (
+    <main>
+      <h1>Candidate profile</h1>
+      <p role="alert">Your session could not be verified. Reload the page to try again.</p>
+    </main>
+  );
 
   const { data, error } = await client.from('candidate_profiles')
     .select('details')
