@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 
 const groups = [
@@ -22,18 +23,24 @@ const groups = [
 
 export default function WorkspaceNav() {
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <aside className="workspace-sidebar">
       <Link className="workspace-brand" href="/">EuroCareer Navigator</Link>
-      <nav aria-label="Main navigation">
+      <button className="workspace-menu" type="button" aria-controls="workspace-navigation" aria-expanded={menuOpen}
+        onClick={() => setMenuOpen((open) => !open)}>Menu</button>
+      <nav id="workspace-navigation" aria-label="Main navigation" data-open={menuOpen}>
         {groups.map(({ name, links }) => (
           <div className="workspace-nav-group" key={name}>
             <p>{name}</p>
             <ul>
               {links.map(({ href, label }) => (
                 <li key={href}>
-                  <Link href={href} aria-current={pathname === href ? 'page' : undefined}>{label}</Link>
+                  <Link href={href} onClick={() => setMenuOpen(false)}
+                    aria-current={pathname === href ? 'page' : href !== '/' && pathname.startsWith(href + '/') ? 'location' : undefined}>
+                    {label}
+                  </Link>
                 </li>
               ))}
             </ul>

@@ -6,7 +6,8 @@ export async function accountApplications() {
   const client = await serverAuth();
   if (!client) return { mode: 'browser' as const };
 
-  const { data: { user } } = await client.auth.getUser();
+  const { data: { user }, error: authError } = await client.auth.getUser();
+  if (authError && authError.name !== 'AuthSessionMissingError') return { mode: 'error' as const };
   if (!user) return { mode: 'signed-out' as const };
 
   const columns = 'id,role,employer,status,listing_url,next_action,follow_up_date,created_at';

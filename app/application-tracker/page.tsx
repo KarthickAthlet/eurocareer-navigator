@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
 import { accountApplications } from './account-storage';
 import { serverAuth } from '../../lib/supabase/server';
 import { isApprovedListingId, listingDraft } from './listing-draft';
@@ -16,7 +15,6 @@ export default async function ApplicationTrackerPage({ searchParams }: {
   searchParams: Promise<{ listing?: string | string[]; calendar?: string; gmail?: string }>;
 }) {
   const source = await accountApplications();
-  if (source.mode === 'signed-out') redirect('/sign-in');
   const { listing, calendar, gmail } = await searchParams;
   const localCalendar = process.env.NODE_ENV === 'development' && Boolean(process.env.EUROCAREER_GOOGLE_CLIENT_ID && process.env.EUROCAREER_GOOGLE_CLIENT_SECRET);
   const client = source.mode === 'account' && isApprovedListingId(listing) ? await serverAuth() : null;

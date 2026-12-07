@@ -29,7 +29,7 @@ const destinations = [
 
 export default function WorkPermitsPage() {
   return (
-    <main>
+    <main className="destination-links">
       <h1>Work permit research</h1>
       <p>Pick a destination and check the current requirements with its official authority before making plans.</p>
       <nav aria-label="Work permit destinations">
