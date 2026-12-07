@@ -3,6 +3,9 @@
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { careerTasks, isCareerTask, type CareerTaskId } from '../../lib/ai/career-tasks';
+import { resumeHandoffKey } from '../resume/storage';
+import { maxResumeLength } from '../resume/text-file';
+import { maxPracticeLength, normalizeSkillDraft, practiceDraftKey, skillDraftKey } from '../skill-roadmap/skill-draft';
 import type { CareerOutput } from '../../lib/ai/local-provider';
 
 export default function CareerForm({ localEnabled = true, hostedEnabled = false }: { localEnabled?: boolean; hostedEnabled?: boolean } = {}) {
@@ -15,6 +18,31 @@ export default function CareerForm({ localEnabled = true, hostedEnabled = false 
   const [draftText, setDraftText] = useState('');
   const [selected, setSelected] = useState<number[]>([]);
   const config = careerTasks[task];
+  const selectedSuggestions = rows.filter((row, index) => row.contextExcerpt && selected.includes(index))
+    .map(({ heading, detail }) => heading + '\n' + detail).join('\n\n');
+
+  function openPracticeDraft(heading: string, detail: string) {
+    try {
+      sessionStorage.setItem(practiceDraftKey, detail.trim().slice(0, maxPracticeLength));
+      sessionStorage.setItem(skillDraftKey, normalizeSkillDraft(heading));
+      router.push('/skill-roadmap');
+    } catch {
+      setError('The practice task could not be transferred. Copy it to the roadmap instead.');
+    }
+  }
+
+  function openResumeDraft() {
+    if (selectedSuggestions.length > maxResumeLength) {
+      setError('Select fewer suggestions to fit in the résumé editor.');
+      return;
+    }
+    try {
+      sessionStorage.setItem(resumeHandoffKey, selectedSuggestions);
+      router.push('/resume');
+    } catch {
+      setError('The suggestions could not be transferred. Copy them to the résumé editor instead.');
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -93,6 +121,9 @@ export default function CareerForm({ localEnabled = true, hostedEnabled = false 
               <p style={{ whiteSpace: 'pre-wrap' }}>{detail}</p>
               {postingExcerpt && <p>Posting excerpt: <q>{postingExcerpt}</q></p>}
               {contextExcerpt && <p>Your evidence: <q>{contextExcerpt}</q></p>}
+              {task === 'fit' && postingExcerpt && !contextExcerpt && (
+                <button type="button" onClick={() => openPracticeDraft(heading, detail)}>Draft a practice task</button>
+              )}
               {task === 'resume' && contextExcerpt && (
                 <label><input type="checkbox" checked={selected.includes(index)} onChange={(event) =>
                   setSelected((prior) => event.target.checked ? [...prior, index] : prior.filter((i) => i !== index))
@@ -118,11 +149,12 @@ export default function CareerForm({ localEnabled = true, hostedEnabled = false 
                 }
               }}>Add to a tracked application</button></p>
           )}
-          {task === 'resume' && selected.length > 0 && (
+          {task === 'resume' && selectedSuggestions && (
             <p>
               <label htmlFor="selected-resume-edits">Selected suggestions for your résumé editor</label>{' '}
               <textarea id="selected-resume-edits" readOnly rows={6}
-                value={rows.filter((_, index) => selected.includes(index)).map(({ heading, detail }) => heading + '\n' + detail).join('\n\n')} />
+                value={selectedSuggestions} />{' '}
+              <button type="button" onClick={openResumeDraft}>Review in a new résumé draft</button>
             </p>
           )}
         </section>

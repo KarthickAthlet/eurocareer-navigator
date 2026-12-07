@@ -1,6 +1,6 @@
 'use client';
 
-import { maxRoadmapSkillLength, normalizeSkillDraft, skillDraftKey } from './skill-draft';
+import { maxPracticeLength, maxRoadmapSkillLength, normalizeSkillDraft, practiceDraftKey, skillDraftKey } from './skill-draft';
 import { useEffect, useState, type FormEvent } from 'react';
 
 type Goal = { id: string; skill: string; action: string; complete: boolean };
@@ -16,6 +16,7 @@ function isGoal(value: unknown): value is Goal {
 export default function SkillRoadmap() {
   const [goals, setGoals] = useState<Goal[] | null>(null);
   const [draft, setDraft] = useState('');
+  const [practice, setPractice] = useState('');
   const [message, setMessage] = useState('');
 
   useEffect(() => {
@@ -34,6 +35,8 @@ export default function SkillRoadmap() {
       if (skill) {
         sessionStorage.removeItem(skillDraftKey);
         setDraft(skill);
+        setPractice(sessionStorage.getItem(practiceDraftKey)?.trim().slice(0, maxPracticeLength) ?? '');
+        sessionStorage.removeItem(practiceDraftKey);
       }
     } catch {
       // The roadmap can still be used without a transferred draft.
@@ -65,6 +68,7 @@ export default function SkillRoadmap() {
     }
     if (save([{ id: crypto.randomUUID(), skill, action, complete: false }, ...goals], 'Practice task added.')) {
       setDraft('');
+      setPractice('');
       form.reset();
     }
   }
@@ -79,7 +83,7 @@ export default function SkillRoadmap() {
             <input id="roadmap-skill" name="skill" required maxLength={maxRoadmapSkillLength} value={draft} onChange={(event) => setDraft(event.currentTarget.value)} />
           </p>
           <p><label htmlFor="roadmap-action">Practice task</label><br />
-            <input id="roadmap-action" name="action" required maxLength={240} />
+            <input id="roadmap-action" name="action" required maxLength={maxPracticeLength} value={practice} onChange={(event) => setPractice(event.currentTarget.value)} />
           </p>
           <button type="submit">Add task</button>
         </fieldset>

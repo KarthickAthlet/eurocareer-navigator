@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import SkillReviewPanel from './skill-review-panel';
 import { maxResumeLength, normalizeResumeText, resumeFilename } from './text-file';
-import { decodeDrafts, resumeStorageKey, type ResumeDraft } from './storage';
+import { decodeDrafts, resumeHandoffKey, resumeStorageKey, type ResumeDraft } from './storage';
 
 export default function ResumeDrafts() {
   const [drafts, setDrafts] = useState<ResumeDraft[] | null>(null);
   const [draftRevision, setDraftRevision] = useState(0);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
+  const [handoff, setHandoff] = useState('');
   const textInput = useRef<HTMLTextAreaElement>(null);
   const [loadError, setLoadError] = useState(false);
   const selected = drafts?.find((draft) => draft.id === editingId);
@@ -19,6 +20,15 @@ export default function ResumeDrafts() {
       setDrafts(decodeDrafts(localStorage.getItem(resumeStorageKey)));
     } catch {
       setLoadError(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      const text = sessionStorage.getItem(resumeHandoffKey);
+      if (text) setHandoff(normalizeResumeText(text));
+    } catch {
+      setMessage('The assistant draft could not be loaded.');
     }
   }, []);
 
@@ -51,6 +61,14 @@ export default function ResumeDrafts() {
     const next = selected ? drafts.map((item) => item.id === selected.id ? draft : item) : [draft, ...drafts];
     if (persist(next, 'Résumé draft saved.')) {
       setEditingId(null);
+      if (!selected && handoff) {
+        setHandoff('');
+        try {
+          sessionStorage.removeItem(resumeHandoffKey);
+        } catch {
+          // The saved résumé is already in browser storage.
+        }
+      }
       form.reset();
     }
   }
@@ -90,7 +108,7 @@ export default function ResumeDrafts() {
 
   return (
     <>
-      <form key={selected?.id ?? 'new'} onSubmit={save}>
+      <form key={selected?.id ?? (handoff ? 'assistant-draft' : 'new')} onSubmit={save}>
         <fieldset>
           <legend>{selected ? 'Edit draft' : 'New draft'}</legend>
           <p><label htmlFor="draft-title">Draft name</label><br />
@@ -98,7 +116,7 @@ export default function ResumeDrafts() {
           <p><label htmlFor="draft-file">Replace the editor text with a .txt file (optional)</label><br />
             <input type="file" id="draft-file" accept=".txt,text/plain" onChange={importText} /></p>
           <p><label htmlFor="draft-text">Résumé text</label><br />
-            <textarea ref={textInput} id="draft-text" name="text" defaultValue={selected?.text} maxLength={maxResumeLength} rows={12} required /></p>
+            <textarea ref={textInput} id="draft-text" name="text" defaultValue={selected?.text ?? handoff} maxLength={maxResumeLength} rows={12} required /></p>
           <button type="submit">Save draft</button>{' '}
           {selected && <button type="button" onClick={() => setEditingId(null)}>Cancel edit</button>}
         </fieldset>
