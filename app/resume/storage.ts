@@ -1,4 +1,5 @@
 export type ResumeDraft = { id: string; title: string; text: string };
+export const resumeHandoffKey = 'eurocareer.resume-review-draft';
 export const resumeStorageKey = 'eurocareer.resume-drafts';
 
 export function decodeDrafts(raw: string | null): ResumeDraft[] {
