@@ -456,7 +456,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
       />
       <p>JSON backups contain the applications shown in this tracker, including their activity, dates, and notes. Saved searches and résumé drafts are stored separately.</p>
       {restoreMessage && <p role="status">{restoreMessage}</p>}
-      {applications === null && <p role="status">Loading applications…</p>}
+      {applications === null && !storageBlocked && <p role="status">Loading applications…</p>}
       {applications?.length === 0 && <p>No applications saved yet.</p>}
       {!!applications?.length && (
         <>
