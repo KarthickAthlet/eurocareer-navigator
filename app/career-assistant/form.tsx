@@ -5,7 +5,8 @@ import { useState, type FormEvent } from 'react';
 import { careerTasks, isCareerTask, type CareerTaskId } from '../../lib/ai/career-tasks';
 import type { CareerOutput } from '../../lib/ai/local-provider';
 
-export default function CareerForm() {
+export default function CareerForm({ localEnabled = true, hostedEnabled = false }: { localEnabled?: boolean; hostedEnabled?: boolean } = {}) {
+  const [provider, setProvider] = useState<'ollama' | 'gemini'>(localEnabled ? 'ollama' : 'gemini');
   const router = useRouter();
   const [task, setTask] = useState<CareerTaskId>('fit');
   const [pending, setPending] = useState(false);
@@ -17,7 +18,8 @@ export default function CareerForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const data = new FormData(form);
     setPending(true);
     setRows([]);
     setSelected([]);
@@ -27,7 +29,7 @@ export default function CareerForm() {
       const response = await fetch('/api/career-assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ task, posting: data.get('posting'), context: data.get('context') }),
+        body: JSON.stringify({ provider, allowHosted: data.get('allow-hosted') === 'on', task, posting: data.get('posting'), context: data.get('context') }),
         signal: AbortSignal.timeout(65000),
       });
       const result = await response.json();
@@ -40,15 +42,24 @@ export default function CareerForm() {
       setError(reason instanceof Error ? reason.message : 'The local assistant is unavailable.');
     } finally {
       setPending(false);
+      const consent = form.elements.namedItem('allow-hosted');
+      if (consent instanceof HTMLInputElement) consent.checked = false;
     }
   }
 
   return (
     <section aria-labelledby="career-task">
       <h2 id="career-task">Work on a posting</h2>
-      <p>When you submit, the two fields below are sent to Ollama on this computer. Review the results before using them.</p>
+      <p>{provider === 'gemini'
+        ? 'Gemini receives the job description and context you enter below. Google processes the request and usage may incur charges.'
+        : 'Ollama receives these fields on this computer. Review the results before using them.'}</p>
       <form onSubmit={submit}>
         <fieldset disabled={pending}>
+          <p><label htmlFor="career-provider">AI provider</label>{' '}
+            <select id="career-provider" value={provider} onChange={(event) => setProvider(event.target.value === 'gemini' ? 'gemini' : 'ollama')}>
+              {localEnabled && <option value="ollama">Ollama on this computer</option>}
+              {hostedEnabled && <option value="gemini">Google Gemini</option>}
+            </select></p>
           <p><label htmlFor="career-task-choice">Task</label>{' '}
             <select id="career-task-choice" value={task} onChange={(event) => {
               if (isCareerTask(event.target.value)) {
@@ -63,10 +74,11 @@ export default function CareerForm() {
             <textarea style={{ display: 'block', width: '100%', resize: 'vertical' }} id="career-posting" name="posting" required maxLength={8000} rows={8} /></p>
           <p><label htmlFor="career-context">{config.contextLabel}</label>{' '}
             <textarea style={{ display: 'block', width: '100%', resize: 'vertical' }} id="career-context" name="context" required={config.requiresContext} maxLength={5000} rows={6} /></p>
-          <button type="submit">Run local assistant</button>
+          {provider === 'gemini' && <p><label><input type="checkbox" name="allow-hosted" required /> I agree to send these two fields to Google Gemini for this request.</label></p>}
+          <button type="submit">{provider === 'gemini' ? 'Send to Gemini' : 'Run local assistant'}</button>
         </fieldset>
       </form>
-      {pending && <p role="status">The local model is working…</p>}
+      {pending && <p role="status">The assistant is working…</p>}
       {error && <p role="alert">{error}</p>}
       {rows.length > 0 && (
         <section aria-label="Assistant results">

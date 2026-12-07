@@ -78,3 +78,7 @@ Enable the Gmail API for the same local OAuth client, add `/api/local-gmail` as 
 ### Local Chrome job capture
 
 In Chrome Extensions, turn on Developer mode and load `extensions/job-capture` as an unpacked extension. Start EuroCareer on localhost. Open a job posting, click the extension and select **Open draft from this tab**. Review the captured details before saving. If a site does not expose a readable description, select the description text on the page before invoking capture. The extension reads the current tab only after you click, and captured descriptions stay in the browser. Account sync and the application backup do not include them.
+
+### Optional Gemini provider during local development
+
+With `npm run dev` on localhost, set `EUROCAREER_GEMINI_MODEL` to an available Gemini model and `EUROCAREER_GEMINI_API_KEY` to your own server-side key. Ollama remains the default when configured. Select Google Gemini and approve sending the two text fields for each request. The provider may charge for usage. Production builds ignore these Gemini settings.
