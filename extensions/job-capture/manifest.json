@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "EuroCareer Job Capture",
+  "version": "0.1.0",
+  "description": "Open a local EuroCareer draft from the current job posting.",
+  "permissions": ["activeTab", "scripting"],
+  "action": { "default_popup": "capture.html" }
+}
