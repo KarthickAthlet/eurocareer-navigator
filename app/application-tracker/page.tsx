@@ -53,6 +53,7 @@ export default async function ApplicationTrackerPage({ searchParams }: {
               initialApplications={source.mode === 'account' ? source.applications : null}
             />}
       </div>
+      <p><Link href="/browser-backup">Back up browser tools and drafts</Link></p>
     </main>
   );
 }
