@@ -13,11 +13,11 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function ApplicationTrackerPage({ searchParams }: {
-  searchParams: Promise<{ listing?: string | string[]; calendar?: string }>;
+  searchParams: Promise<{ listing?: string | string[]; calendar?: string; gmail?: string }>;
 }) {
   const source = await accountApplications();
   if (source.mode === 'signed-out') redirect('/sign-in');
-  const { listing, calendar } = await searchParams;
+  const { listing, calendar, gmail } = await searchParams;
   const localCalendar = process.env.NODE_ENV === 'development' && Boolean(process.env.EUROCAREER_GOOGLE_CLIENT_ID && process.env.EUROCAREER_GOOGLE_CLIENT_SECRET);
   const client = source.mode === 'account' && isApprovedListingId(listing) ? await serverAuth() : null;
   const lookup = client ? await client.from('approved_job_listings')
@@ -32,6 +32,11 @@ export default async function ApplicationTrackerPage({ searchParams }: {
         <Link href="/api/local-calendar?connect=1" prefetch={false}>Connect Google Calendar for this local session</Link>
         {calendar === 'connected' && <span role="status"> · Calendar connected.</span>}
         {calendar === 'error' && <span role="alert"> · Calendar connection failed. Try again.</span>}
+      </p>}
+      {localCalendar && <p>
+        <Link href="/api/local-gmail?connect=1" prefetch={false}>Connect Gmail metadata for this local session</Link>
+        {gmail === 'connected' && <span role="status"> · Gmail connected.</span>}
+        {gmail === 'error' && <span role="alert"> · Gmail connection failed. Try again.</span>}
       </p>}
       <div id="add-application" tabIndex={-1}>
         {listing !== undefined && !draft && <p role="status">This listing could not be loaded. You can enter the application details manually.</p>}

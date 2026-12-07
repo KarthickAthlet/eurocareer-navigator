@@ -70,3 +70,7 @@ The worker also supports approved global Lever, Ashby, Personio XML, and Workabl
 ### Local Google Calendar
 
 For local development, enable the Calendar API in your Google Cloud project and configure a web OAuth client. Register the exact localhost origin from `EUROCAREER_APP_URL` followed by `/api/local-calendar` as its redirect URI. Put the client's ID and secret in your local environment as `EUROCAREER_GOOGLE_CLIENT_ID` and `EUROCAREER_GOOGLE_CLIENT_SECRET`. Start with `npm run dev`, connect from Application tracker, and explicitly add a saved interview date. A date creates an all-day event on your primary calendar without inviting anyone. Reconnect after token expiry or a server restart.
+
+### Local Gmail reply tracking
+
+Enable the Gmail API for the same local OAuth client, add `/api/local-gmail` as another allowed localhost redirect path, and add your test user to the consent screen. Connect Gmail separately from Calendar. Attach a Gmail API thread ID to a tracked application. While the tracker tab is visible it checks that linked thread every five minutes and records the newest incoming message after a sent message. Only message labels and timestamps are requested. Thread IDs stay in this browser, and the restricted Gmail metadata scope is disabled in production.
