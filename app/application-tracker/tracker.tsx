@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { changeAccountApplications } from './actions';
 import type { ActivityEvent } from './activity';
 import { applicationsCsv } from './tracker-csv';
+import { decodeDrafts, resumeStorageKey } from '../resume/storage';
 import { readCapture } from './capture';
 import type { ListingDraft } from './listing-draft';
 import styles from './tracker.module.css';
@@ -44,6 +45,16 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
   const [storageError, setStorageError] = useState(false);
   const [listingError, setListingError] = useState('');
   const [incomingNotes, setIncomingNotes] = useState('');
+  const [localResumeTitles, setLocalResumeTitles] = useState<string[]>([]);
+  useEffect(() => {
+    if (!materialsAvailable) return;
+    try {
+      setLocalResumeTitles([...new Set(decodeDrafts(localStorage.getItem(resumeStorageKey))
+        .map((draft) => draft.title.trim()).filter((title) => title && title.length <= 120))]);
+    } catch {
+      setLocalResumeTitles([]);
+    }
+  }, [materialsAvailable]);
   useEffect(() => {
     try {
       const notes = sessionStorage.getItem('eurocareer.interview-note-draft') ?? '';
@@ -332,7 +343,8 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
             <fieldset>
               <legend>Application materials</legend>
               <label htmlFor="resume-version">Résumé version used</label>{' '}
-              <input id="resume-version" name="resume-version" maxLength={120} defaultValue={editing.resumeVersion ?? undefined} />{' '}
+              <input id="resume-version" name="resume-version" list="resume-versions" maxLength={120} defaultValue={editing.resumeVersion ?? undefined} />
+              <datalist id="resume-versions">{localResumeTitles.map((title) => <option key={title} value={title} />)}</datalist>{' '}
               <label htmlFor="application-answers">Answers to reuse and notes</label>{' '}
               <textarea id="application-answers" name="application-answers" maxLength={8000} defaultValue={editing.applicationAnswers ?? undefined} />
             </fieldset>
