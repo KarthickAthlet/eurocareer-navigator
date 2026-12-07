@@ -8,6 +8,7 @@ import { decodeDrafts, resumeHandoffKey, resumeStorageKey, type ResumeDraft } fr
 export default function ResumeDrafts() {
   const [drafts, setDrafts] = useState<ResumeDraft[] | null>(null);
   const [draftRevision, setDraftRevision] = useState(0);
+  const [dirty, setDirty] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const [handoff, setHandoff] = useState('');
@@ -60,6 +61,7 @@ export default function ResumeDrafts() {
     const draft = { id: selected?.id ?? crypto.randomUUID(), title, text };
     const next = selected ? drafts.map((item) => item.id === selected.id ? draft : item) : [draft, ...drafts];
     if (persist(next, 'Résumé draft saved.')) {
+      setDirty(false);
       setEditingId(null);
       if (!selected && handoff) {
         setHandoff('');
@@ -87,6 +89,7 @@ export default function ResumeDrafts() {
       const text = normalizeResumeText(await file.text());
       if (textInput.current !== target || target.value !== before) return;
       target.value = text;
+      setDirty(true);
       target.focus();
       setMessage('Text loaded into the editor. Review it before saving the draft.');
     } catch {
@@ -108,7 +111,7 @@ export default function ResumeDrafts() {
 
   return (
     <>
-      <form key={selected?.id ?? (handoff ? 'assistant-draft' : 'new')} onSubmit={save}>
+      <form key={selected?.id ?? (handoff ? 'assistant-draft' : 'new')} onChange={() => setDirty(true)} onSubmit={save}>
         <fieldset>
           <legend>{selected ? 'Edit draft' : 'New draft'}</legend>
           <p><label htmlFor="draft-title">Draft name</label><br />
@@ -118,7 +121,11 @@ export default function ResumeDrafts() {
           <p><label htmlFor="draft-text">Résumé text</label><br />
             <textarea ref={textInput} id="draft-text" name="text" defaultValue={selected?.text ?? handoff} maxLength={maxResumeLength} rows={12} required /></p>
           <button type="submit">Save draft</button>{' '}
-          {selected && <button type="button" onClick={() => setEditingId(null)}>Cancel edit</button>}
+          {selected && <button type="button" onClick={() => {
+            if (dirty && !window.confirm('Discard unsaved résumé changes?')) return;
+            setDirty(false);
+            setEditingId(null);
+          }}>Cancel edit</button>}
         </fieldset>
       </form>
       <p role="status">{message}</p>
@@ -128,10 +135,16 @@ export default function ResumeDrafts() {
           {drafts.map((draft) => (
             <li key={draft.id}>
               <strong>{draft.title}</strong>{' '}
-              <button type="button" aria-label={`Edit ${draft.title}`} onClick={() => setEditingId(draft.id)}>Edit</button>{' '}
+              <button type="button" aria-label={`Edit ${draft.title}`} onClick={() => {
+                if (editingId === draft.id || (dirty && !window.confirm('Discard unsaved résumé changes?'))) return;
+                setDirty(false);
+                setEditingId(draft.id);
+              }}>Edit</button>{' '}
               <button type="button" aria-label={`Download ${draft.title}`} onClick={() => download(draft)}>Download .txt</button>{' '}
               <button type="button" aria-label={`Remove ${draft.title}`} onClick={() => {
+                if (!window.confirm(`Remove the résumé draft “${draft.title}”?`)) return;
                 if (persist(drafts.filter((item) => item.id !== draft.id), 'Résumé draft removed.') && selected?.id === draft.id) {
+                  setDirty(false);
                   setEditingId(null);
                 }
               }}>Remove</button>

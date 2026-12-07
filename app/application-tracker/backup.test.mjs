@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseApplicationBackup } from './backup.ts';
+import { inspectApplicationBackup, parseApplicationBackup } from './backup.ts';
 
 const role = {
   id: 'fixture',
@@ -28,4 +28,12 @@ test('rejects malformed records without returning a partial backup', () => {
     { ...role, interviewNotes: 'x'.repeat(4001) },
     { ...role, activity: [{ kind: 'reply', at: 'invalid-date' }] },
   ]) assert.equal(parseApplicationBackup(JSON.stringify({ version: 1, applications: [role, invalid] })), null);
+});
+
+test('identifies every invalid backup row and keeps valid records available for import', () => {
+  const result = inspectApplicationBackup(JSON.stringify({
+    version: 1,
+    applications: [{ ...role, followUpDate: '2026-02-30' }, role, null],
+  }));
+  assert.deepEqual(result, { records: [role], invalidRows: [1, 3] });
 });
