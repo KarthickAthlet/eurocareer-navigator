@@ -9,6 +9,7 @@ import type { ListingDraft } from './listing-draft';
 import styles from './tracker.module.css';
 import AddToCalendar from './add-to-calendar';
 import LocalGmail from './local-gmail';
+import LocalDescription, { descriptionKey } from './local-description';
 import Pipeline from './pipeline';
 import { calendarDate, followUpCalendar } from '../../lib/jobs/follow-up-calendar';
 
@@ -181,7 +182,15 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
     }
 
     const record: Application = { id: crypto.randomUUID(), role, employer, status: 'Saved', createdAt: new Date().toISOString(), location: location || undefined, listingUrl, nextAction, followUpDate };
-    if (await save([record, ...applications], { type: 'add', records: [record] }) === null) return;
+    const description = String(fields.get('job-description') ?? '').trim().slice(0, 60000);
+    if (description) {
+      try { localStorage.setItem(descriptionKey(record.id), description); }
+      catch { setListingError('Could not save the description in this browser. Copy the text before retrying.'); return; }
+    }
+    if (await save([record, ...applications], { type: 'add', records: [record] }) === null) {
+      if (description) try { localStorage.removeItem(descriptionKey(record.id)); } catch {}
+      return;
+    }
     setListingError('');
     form.reset();
     setDraft(null);
@@ -291,6 +300,10 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
       <form key={editing?.id ?? draft?.sourceId ?? "add"} onSubmit={submitApplication}>
         <fieldset className={styles.fields} disabled={applications === null || pending}>
           <legend>{editing ? "Edit application" : "Add an application"}</legend>
+          {!editing && draft?.description !== undefined && <p>
+            <label htmlFor="job-description">Captured description (saved in this browser only)</label><br />
+            <textarea id="job-description" name="job-description" rows={8} maxLength={60000} defaultValue={draft.description} />
+          </p>}
           {!editing && !draft && <p>Paste a link to the original job posting, then add the job title and employer. You can also save a role without a link.</p>}
           <label htmlFor="listing-url">Job listing URL (optional)</label>{' '}
           <input
@@ -460,6 +473,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                     {application.applicationAnswers && <p className={styles.interviewNotes}>{application.applicationAnswers}</p>}
                   </details>
                 )}
+                <LocalDescription id={application.id} />
                 {localCalendar && activityAvailable && <LocalGmail id={application.id} label={application.role} onReply={(at) => {
                   const current = currentApplications.current.find(({ id }) => id === application.id);
                   if (!current || current.activity?.some((event) => event.kind === 'reply' && Date.parse(event.at) >= Date.parse(at))) return;
@@ -509,6 +523,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                     disabled={pending}
                     onClick={async () => {
                       if (await save(applications.filter((item) => item.id !== application.id), { type: 'remove', id: application.id }) === null) return;
+                      try { localStorage.removeItem(descriptionKey(application.id)); } catch {}
                       if (editing?.id === application.id) {
                         setEditingId(null);
                         setListingError('');

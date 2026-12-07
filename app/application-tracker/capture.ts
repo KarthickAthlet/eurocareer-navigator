@@ -1,5 +1,6 @@
 export function readCapture(hash: string) {
   const params = new URLSearchParams(hash.slice(1));
+  const description = params.get('job-description');
   const incoming = params.get('job-url');
   if (!incoming || incoming.length > 2048) return null;
   try {
@@ -10,6 +11,7 @@ export function readCapture(hash: string) {
       role: (params.get('job-title') ?? '').trim().slice(0, 120),
       employer: (params.get('job-employer') ?? '').trim().slice(0, 120),
       location: (params.get('job-location') ?? '').trim().slice(0, 120),
+      ...(description === null ? {} : { description: description.trim().slice(0, 60000) }),
     };
   } catch {
     return null;

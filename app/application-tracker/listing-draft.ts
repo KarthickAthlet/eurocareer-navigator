@@ -1,4 +1,4 @@
-export type ListingDraft = { sourceId: string; role: string; employer: string; listingUrl: string; location?: string };
+export type ListingDraft = { sourceId: string; role: string; employer: string; listingUrl: string; location?: string; description?: string };
 
 export function isGreenhouseListingId(value: unknown): value is string {
   return typeof value === 'string' && /^[a-z0-9][a-z0-9_-]{0,119}:[1-9]\d{0,15}$/.test(value);
