@@ -13,6 +13,7 @@ import LocalGmail from './local-gmail';
 import LocalDescription from './local-description';
 import { deleteDescription, maxDescriptionLength, saveDescription } from './description-store';
 import Pipeline from './pipeline';
+import { cacheOfflineAccountApplications } from '../offline-cache';
 import { calendarDate, followUpCalendar } from '../../lib/jobs/follow-up-calendar';
 
 import { inspectApplicationBackup, listingLink } from './backup';
@@ -80,6 +81,10 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
       returnFocusId.current = null;
     }
   }, [editingId]);
+
+  useEffect(() => {
+    if (accountMode && applications) cacheOfflineAccountApplications(applications);
+  }, [accountMode, applications]);
 
   const [showPipeline, setShowPipeline] = useState(false);
   const [search, setSearch] = useState('');

@@ -1,4 +1,4 @@
-const cacheName = 'eurocareer-offline-v1';
+const cacheName = 'eurocareer-offline-v2';
 const offlinePage = '/offline.html';
 const assets = [offlinePage, '/offline.js', '/offline.css'];
 
