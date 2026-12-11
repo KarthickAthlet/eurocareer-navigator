@@ -15,7 +15,7 @@ import Pipeline from './pipeline';
 import { calendarDate, followUpCalendar } from '../../lib/jobs/follow-up-calendar';
 
 import { inspectApplicationBackup, listingLink } from './backup';
-import { readApplications, resetApplicationStorage, statuses, unreadableApplications, validRecord, writeApplications, type Application } from './application-storage';
+import { readApplications, resetApplicationStorage, setAsideApplicationCount, statuses, unreadableApplications, validRecord, writeApplications, type Application } from './application-storage';
 
 export default function ApplicationTracker({ initialApplications, listingDraft, localCalendar, locationAvailable, activityAvailable, interviewAvailable, materialsAvailable }: {
   initialApplications: Application[] | null;
@@ -44,6 +44,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
   const [restoreMessage, setRestoreMessage] = useState('');
   const [storageError, setStorageError] = useState(false);
   const [storageBlocked, setStorageBlocked] = useState(false);
+  const [setAsideCount, setSetAsideCount] = useState(0);
   const [listingError, setListingError] = useState('');
   const [incomingNotes, setIncomingNotes] = useState('');
   const [localResumeTitles, setLocalResumeTitles] = useState<string[]>([]);
@@ -90,6 +91,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
     try {
       currentApplications.current = readApplications();
       setApplications(currentApplications.current);
+      setSetAsideCount(setAsideApplicationCount());
     } catch {
       setStorageBlocked(true);
       setStorageError(true);
@@ -334,7 +336,11 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
         }
       }}>Import applications from this browser</button></p>}
       {storageError && <p role="alert">{storageBlocked ? 'Saved applications could not be read. Saving is paused until you recover or reset the original data.' : 'Browser storage could not be updated. Your previous applications are still displayed.'}</p>}
-      {storageBlocked && <div>
+      {!accountMode && setAsideCount > 0 && <p role="alert">
+        {setAsideCount === 1 ? '1 saved record could not be read.' : `${setAsideCount} saved records could not be read.`}{' '}
+        {setAsideCount === 1 ? 'It is' : 'They are'} kept unchanged in this browser and hidden from the tracker. Download the original data to review or repair {setAsideCount === 1 ? 'it' : 'them'}.
+      </p>}
+      {(storageBlocked || (!accountMode && setAsideCount > 0)) && <div>
         <button type="button" onClick={() => {
           try {
             const raw = unreadableApplications();
@@ -344,7 +350,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
             setRestoreMessage('Browser storage is unavailable.');
           }
         }}>Download original data</button>{' '}
-        <button type="button" onClick={() => {
+        {storageBlocked && <button type="button" onClick={() => {
           if (!window.confirm('Reset the tracker in this browser? Download the original data first if you want to recover it.')) return;
           try {
             resetApplicationStorage();
@@ -355,7 +361,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
           } catch {
             setRestoreMessage('Browser storage could not be reset.');
           }
-        }}>Reset browser tracker</button>
+        }}>Reset browser tracker</button>}
       </div>}
       <form key={editing?.id ?? draft?.sourceId ?? "add"} onSubmit={submitApplication}>
         <fieldset className={styles.fields} disabled={applications === null || pending}>

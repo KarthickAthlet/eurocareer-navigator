@@ -39,15 +39,32 @@ export function isApplication(value: unknown): value is Application {
     statuses.some((status) => status === item.status);
 }
 
-export function readApplications(): Application[] {
+function storedRows(raw: string | null): unknown[] {
+  const saved: unknown = JSON.parse(raw ?? '[]');
+  if (!Array.isArray(saved)) throw new Error('Invalid applications');
+  return saved;
+}
+
+function readRows() {
   const raw = localStorage.getItem(storageKey);
   try {
-    const saved: unknown = JSON.parse(raw ?? '[]');
-    if (!Array.isArray(saved) || !saved.every(isApplication)) throw new Error('Invalid applications');
-    return saved;
+    return storedRows(raw);
   } catch (error) {
     if (raw !== null && localStorage.getItem(recoveryKey) === null) localStorage.setItem(recoveryKey, raw);
     throw error;
+  }
+}
+
+// Rows that fail validation stay in storage untouched, so one bad record never hides the rest.
+export function readApplications(): Application[] {
+  return readRows().filter(isApplication);
+}
+
+export function setAsideApplicationCount() {
+  try {
+    return storedRows(localStorage.getItem(storageKey)).filter((row) => !isApplication(row)).length;
+  } catch {
+    return 0;
   }
 }
 
@@ -60,8 +77,8 @@ export function resetApplicationStorage() {
 }
 
 export function writeApplications(applications: Application[]) {
-  readApplications();
-  localStorage.setItem(storageKey, JSON.stringify(applications));
+  const setAside = readRows().filter((row) => !isApplication(row));
+  localStorage.setItem(storageKey, JSON.stringify([...applications, ...setAside]));
 }
 
 export function validId(value: unknown) {
