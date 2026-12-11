@@ -1,9 +1,9 @@
 import { personioJobs } from './personio-feed.ts';
+import { fetchProvider, type ProviderFetchOptions } from './provider-fetch.ts';
 
 type FeedBoard = { token: string; employer: string };
 type FeedListing = { sourceId: string; title: string; location: string | null; originalUrl: string; sourceUpdatedAt: null };
 type FeedSnapshot = { listings: FeedListing[]; complete: boolean };
-type FeedOptions = { request?: typeof fetch };
 
 const boardPattern = /^(lever|ashby|personio|workable)--([a-z0-9][a-z0-9_-]{0,109})$/;
 const postingIdPattern = /^[a-z0-9-]{1,80}$/i;
@@ -61,13 +61,12 @@ export function normalizeAdditionalBoard(token: string, payload: unknown): FeedS
   return { listings: [...listings.values()], complete };
 }
 
-export async function ingestAdditionalBoard(board: FeedBoard, persist: (snapshot: FeedSnapshot) => Promise<void>, options: FeedOptions = {}) {
+export async function ingestAdditionalBoard(board: FeedBoard, persist: (snapshot: FeedSnapshot) => Promise<void>, options: ProviderFetchOptions = {}) {
   const source = additionalBoard(board.token);
   if (!source || !board.employer.trim()) throw new Error('Invalid additional board');
-  const response = await (options.request ?? fetch)(source.url, { signal: AbortSignal.timeout(10000), redirect: 'error' });
-  if (!response.ok) throw new Error(`Job provider returned HTTP ${response.status}`);
+  const { response, attempts } = await fetchProvider(source.url, options);
   const payload = source.provider === 'personio' ? personioJobs(await response.text(), source.host) : await response.json();
   const snapshot = normalizeAdditionalBoard(board.token, payload);
   await persist(snapshot);
-  return { attempts: 1, count: snapshot.listings.length, complete: snapshot.complete };
+  return { attempts, count: snapshot.listings.length, complete: snapshot.complete };
 }
