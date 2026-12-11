@@ -59,7 +59,7 @@ Apply the durable job ingestion migration before running the worker. Configure a
 
 Use a supported Node.js release at or above 22.18.0. Set `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_JOB_FEED_SECRET_KEY` in the worker environment. The secret must belong to the same project and stay in server-side configuration. Run `node scripts/run-job-feed.mjs` to process one due board. The runner exits cleanly when the queue is empty and reports when a failure has been requeued.
 
-Run `node scripts/run-job-feed.mjs --watch` on your computer to check the configured project's queue for a due board every five minutes. The worker keeps running in that terminal and uses the same lease and retry rules as the one-shot command. Stop with Ctrl+C.
+Run `node scripts/run-job-feed.mjs --watch` on your computer to work through every due board in the configured project's queue, then check again every five minutes. The worker keeps running in that terminal and uses the same lease and retry rules as the one-shot command. Stop with Ctrl+C.
 
 Run `node --test lib/jobs/ingest-greenhouse.test.mjs lib/jobs/run-queued-board.test.mjs` to verify the worker with fixtures.
 
