@@ -9,7 +9,7 @@ import { readCapture } from './capture';
 import type { ListingDraft } from './listing-draft';
 import styles from './tracker.module.css';
 import AddToCalendar from './add-to-calendar';
-import LocalGmail from './local-gmail';
+import LocalGmail, { gmailThreadKey } from './local-gmail';
 import LocalDescription from './local-description';
 import { deleteDescription, maxDescriptionLength, saveDescription } from './description-store';
 import Pipeline from './pipeline';
@@ -624,6 +624,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                       if (!window.confirm(`Remove ${application.role} at ${application.employer}?`)) return;
                       if (await save(applications.filter((item) => item.id !== application.id), { type: 'remove', id: application.id }) === null) return;
                       void deleteDescription(application.id).catch(() => {});
+                      try { localStorage.removeItem(gmailThreadKey(application.id)); } catch {}
                       if (editing?.id === application.id) {
                         setEditingId(null);
                         setListingError('');
