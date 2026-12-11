@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { accountApplications } from './application-tracker/account-storage';
 import CareerDashboard from './career-dashboard';
-import SeededBusyWork from './seeded-busy';
 
 const guideGroups = [
   {
@@ -44,7 +43,6 @@ export default async function Home() {
       <Link href="/account">Account</Link>
 
       <CareerDashboard source={source} />
-      <SeededBusyWork />
 
       <section aria-labelledby="who-it-helps">
         <h2 id="who-it-helps">Who it helps</h2>
