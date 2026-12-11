@@ -39,6 +39,10 @@ export default async function Home() {
       </nav>
       <h1>EuroCareer Navigator</h1>
       <p>Explore career opportunities across Europe.</p>
+      {/* MergeDelta pilot seeded regression: image without alt text, unnamed button, low-contrast text */}
+      <img src="/app-icon-192.png" width={48} height={48} />
+      <button type="button"><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" /></svg></button>
+      <p style={{ color: '#c8d0d4', background: '#ffffff' }}>Plan your move with confidence.</p>
       <Link href="/jobs">Explore jobs</Link>{' · '}
       <Link href="/account">Account</Link>
 
