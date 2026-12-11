@@ -150,7 +150,20 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
     const change = event.kind === 'status'
       ? { type: 'status' as const, id: application.id, status: event.status, includeActivity: activityAvailable }
       : { type: 'reply' as const, id: application.id, ...(useRecordedReplyDate ? { at: event.at } : {}) };
-    void save(next, change);
+    return save(next, change);
+  }
+
+  // Gmail replies can arrive for several applications at once; record them one after another
+  // so a save in progress never causes a reply to be dropped.
+  const replyQueue = useRef<Promise<void>>(Promise.resolve());
+  function queueGmailReply(id: string, at: string) {
+    replyQueue.current = replyQueue.current.then(async () => {
+      for (let attempt = 0; attempt < 20 && saving.current; attempt++) await new Promise((resolve) => window.setTimeout(resolve, 250));
+      const current = currentApplications.current.find((item) => item.id === id);
+      if (!current || current.activity?.some((event) => event.kind === 'reply' && Date.parse(event.at) >= Date.parse(at))) return;
+      await recordActivity(current, { kind: 'reply', at }, true);
+    }).catch(() => {});
+    return replyQueue.current;
   }
 
   async function submitApplication(event: FormEvent<HTMLFormElement>) {
@@ -467,7 +480,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
             {showPipeline ? 'Hide pipeline board' : 'Show pipeline board'}
           </button>
           {showPipeline && <Pipeline applications={applications} disabled={pending} onMove={(application, status) => {
-            if (application.status !== status) recordActivity(application, { kind: 'status', status, at: new Date().toISOString() });
+            if (application.status !== status) void recordActivity(application, { kind: 'status', status, at: new Date().toISOString() });
           }} />}
         </section>
       )}
@@ -550,7 +563,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                     onChange={(event) => {
                       const status = statuses.find((option) => option === event.currentTarget.value);
                       if (!status || status === application.status) return;
-                      recordActivity(application, { kind: 'status', status, at: new Date().toISOString() });
+                      void recordActivity(application, { kind: 'status', status, at: new Date().toISOString() });
                     }}
                   >
                     {statuses.map((status) => <option key={status}>{status}</option>)}
@@ -564,11 +577,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                   </details>
                 )}
                 <LocalDescription id={application.id} />
-                {localCalendar && activityAvailable && <LocalGmail id={application.id} label={application.role} onReply={(at) => {
-                  const current = currentApplications.current.find(({ id }) => id === application.id);
-                  if (!current || current.activity?.some((event) => event.kind === 'reply' && Date.parse(event.at) >= Date.parse(at))) return;
-                  recordActivity(current, { kind: 'reply', at }, true);
-                }} />}
+                {localCalendar && activityAvailable && <LocalGmail id={application.id} label={application.role} onReply={(at) => queueGmailReply(application.id, at)} />}
                 {(application.interviewDate || application.interviewNotes) && (
                   <details>
                     <summary>Interview preparation</summary>
@@ -581,7 +590,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                   <details>
                     <summary>Application activity</summary>
                     <button type="button" disabled={pending}
-                      onClick={() => recordActivity(application, { kind: 'reply', at: new Date().toISOString() })}>
+                      onClick={() => void recordActivity(application, { kind: 'reply', at: new Date().toISOString() })}>
                       Record a reply
                     </button>
                     {application.activity?.length ? (
