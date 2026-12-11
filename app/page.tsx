@@ -40,10 +40,7 @@ export default async function Home() {
       <h1>EuroCareer Navigator</h1>
       <p>Explore career opportunities across Europe.</p>
       <Link href="/jobs">Explore jobs</Link>{' · '}
-      <Link href="/account">Account</Link>{' · '}
-      {/* MergeDelta pilot seeded regression: broken internal links */}
-      <a href="/career-guides/germany">Germany career guide</a>{' · '}
-      <a href="/jobs/archive">Job archive</a>
+      <Link href="/account">Account</Link>
 
       <CareerDashboard source={source} />
 
