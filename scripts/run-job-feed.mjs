@@ -3,6 +3,8 @@ import { createClient } from '@supabase/supabase-js';
 import { runQueuedBoard } from '../lib/jobs/run-queued-board.mjs';
 
 const args = process.argv.slice(2);
+// Each watch cycle works through every due board, with a cap so a stuck queue cannot loop forever.
+const maxBoardsPerCycle = 50;
 const watch = args.length === 1 && args[0] === '--watch';
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_JOB_FEED_SECRET_KEY;
@@ -30,11 +32,15 @@ if (args.length && !watch) {
       process.once('SIGTERM', stop);
       try {
         while (!controller.signal.aborted) {
-          try {
-            await run();
-          } catch (error) {
-            console.error(JSON.stringify({ event: 'job-feed-run', status: 'failed',
-              reason: error instanceof Error ? error.message : 'Unknown error' }));
+          for (let processed = 0; processed < maxBoardsPerCycle && !controller.signal.aborted; processed++) {
+            try {
+              const result = await run();
+              if (result.status === 'idle') break;
+            } catch (error) {
+              console.error(JSON.stringify({ event: 'job-feed-run', status: 'failed',
+                reason: error instanceof Error ? error.message : 'Unknown error' }));
+              break;
+            }
           }
           if (controller.signal.aborted) break;
           try {
