@@ -53,6 +53,10 @@ psql "$LOCAL_DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/account_data_iso
 
 The test inserts two local test users, switches to the authenticated and anonymous database roles, and rolls back its rows. SQL migrations are the source of truth for database policies and constraints.
 
+## Workspace backups and account sync
+
+The browser backup page saves applications, captured descriptions, Gmail thread links and every browser tool in one file. Signed-in users can also save that workspace to their account and restore it in another browser. Apply `supabase/migrations/20261211060000_workspace_snapshots.sql` first, and run `supabase/tests/workspace_snapshots.sql` against a local database to check that each user sees only their own snapshot.
+
 ## Job feed worker
 
 Apply the durable job ingestion migration before running the worker. Configure a Greenhouse board only after confirming listing reuse rights. Boards default to disabled.
@@ -79,7 +83,7 @@ Enable the Gmail API for the same local OAuth client, add `/api/local-gmail` as 
 
 ### Chrome job capture
 
-In Chrome Extensions, turn on Developer mode and load `extensions/job-capture` as an unpacked extension. Enter your deployed HTTPS address, or `http://localhost:3001` when running locally; the extension remembers it. Open a job posting, click the extension and select **Open draft from this tab**. Review the captured details before saving. If a site does not expose a readable description, select the description text on the page before invoking capture. The extension reads the current tab only after you click, and captured descriptions stay in the browser. Account sync and the application backup do not include them.
+In Chrome Extensions, turn on Developer mode and load `extensions/job-capture` as an unpacked extension. Enter your deployed HTTPS address, or `http://localhost:3001` when running locally; the extension remembers it. Open a job posting, click the extension and select **Open draft from this tab**. Review the captured details before saving. If a site does not expose a readable description, select the description text on the page before invoking capture. The extension reads the current tab only after you click, and captured descriptions stay in the browser. The whole-workspace backup on **Back up the whole browser workspace** includes them.
 
 ### Optional Gemini provider during local development
 
