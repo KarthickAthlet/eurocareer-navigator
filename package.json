@@ -5,12 +5,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --test \"app/**/*.test.mjs\" \"extensions/**/*.test.mjs\" \"lib/**/*.test.mjs\""
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",
-    "drizzle-orm": "0.45.4",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",

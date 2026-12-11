@@ -17,12 +17,16 @@ export async function accountApplications() {
     .order('created_at', { ascending: false })
     .order('id');
   const withMaterials = await load(`${columns},location,activity,interview_date,interview_notes,resume_version,application_answers` as const);
+  if (withMaterials.error && withMaterials.error.code !== '42703') return { mode: 'error' as const };
   const materialsAvailable = withMaterials.error === null;
   const withInterview = materialsAvailable ? withMaterials : await load(`${columns},location,activity,interview_date,interview_notes` as const);
+  if (withInterview.error && withInterview.error.code !== '42703') return { mode: 'error' as const };
   const interviewAvailable = withInterview.error === null;
   const withActivity = interviewAvailable ? withInterview : await load(`${columns},location,activity` as const);
+  if (withActivity.error && withActivity.error.code !== '42703') return { mode: 'error' as const };
   const activityAvailable = withActivity.error === null;
   const withLocations = activityAvailable ? withActivity : await load(`${columns},location` as const);
+  if (withLocations.error && withLocations.error.code !== '42703') return { mode: 'error' as const };
   const locationAvailable = withLocations.error?.code !== '42703';
   const { data, error } = locationAvailable ? withLocations : await load(columns);
   if (error) return { mode: 'error' as const };

@@ -50,7 +50,7 @@ export default async function ApprovedListings({ filters }: { filters: Filters }
   const savedIds = new Set((bookmarks ?? []).map(({ source_id }) => source_id));
 
   function pageLink(target: number) {
-    return { pathname: '/jobs', query: { title, location, page: target } };
+    return { pathname: '/jobs', query: { ...(title && { title }), ...(location && { location }), page: target } };
   }
 
   return (
