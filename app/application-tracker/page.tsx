@@ -51,6 +51,7 @@ export default async function ApplicationTrackerPage({ searchParams }: {
               initialApplications={source.mode === 'account' ? source.applications : null}
             />}
       </div>
+      {!localCalendar && <p>Google Calendar events and Gmail reply tracking are available when you run EuroCareer on your own computer.</p>}
       <p><Link href="/browser-backup">Back up browser tools and drafts</Link></p>
     </main>
   );

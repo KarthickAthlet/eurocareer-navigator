@@ -77,9 +77,9 @@ For local development, enable the Calendar API in your Google Cloud project and 
 
 Enable the Gmail API for the same local OAuth client, add `/api/local-gmail` as another allowed localhost redirect path, and add your test user to the consent screen. Connect Gmail separately from Calendar. Attach a Gmail API thread ID to a tracked application. While the tracker tab is visible it checks that linked thread every five minutes and records the newest incoming message after a sent message. Only message labels and timestamps are requested. Thread IDs stay in this browser, and the restricted Gmail metadata scope is disabled in production.
 
-### Local Chrome job capture
+### Chrome job capture
 
-In Chrome Extensions, turn on Developer mode and load `extensions/job-capture` as an unpacked extension. Start EuroCareer on localhost. Open a job posting, click the extension and select **Open draft from this tab**. Review the captured details before saving. If a site does not expose a readable description, select the description text on the page before invoking capture. The extension reads the current tab only after you click, and captured descriptions stay in the browser. Account sync and the application backup do not include them.
+In Chrome Extensions, turn on Developer mode and load `extensions/job-capture` as an unpacked extension. Enter your deployed HTTPS address, or `http://localhost:3001` when running locally; the extension remembers it. Open a job posting, click the extension and select **Open draft from this tab**. Review the captured details before saving. If a site does not expose a readable description, select the description text on the page before invoking capture. The extension reads the current tab only after you click, and captured descriptions stay in the browser. Account sync and the application backup do not include them.
 
 ### Optional Gemini provider during local development
 
