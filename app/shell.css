@@ -52,11 +52,11 @@ body {
 }
 
 .workspace-nav-group a:hover,
-.workspace-nav-group a[aria-current="page"] {
+.workspace-nav-group a:is([aria-current="page"], [aria-current="location"]) {
   background: #285446;
 }
 
-.workspace-nav-group a[aria-current="page"] {
+.workspace-nav-group a:is([aria-current="page"], [aria-current="location"]) {
   font-weight: 700;
 }
 
@@ -230,4 +230,29 @@ footer {
   color: var(--muted);
   font-size: 0.9rem;
   padding-block: 0.75rem;
+}
+
+.workspace-menu {
+  display: none;
+}
+
+.destination-links :is(a, button),
+main :is(button, nav a, li > a:only-child, p > a:only-child),
+main > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+
+@media (max-width: 48rem) {
+  .workspace-menu {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-start: 1rem;
+    min-height: 44px;
+  }
+
+  .workspace-sidebar nav[data-open="false"] {
+    display: none;
+  }
 }

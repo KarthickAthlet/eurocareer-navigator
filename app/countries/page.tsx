@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Explore destinations | EuroCareer Na
 
 export default function Page() {
   return (
-    <main>
+    <main className="destination-links">
       <Link href="/">EuroCareer Navigator</Link>
       <h1>{"Explore destinations"}</h1>
       <p>Find city services and local job searches for six destinations. Your shortlist stays in this browser.</p>
