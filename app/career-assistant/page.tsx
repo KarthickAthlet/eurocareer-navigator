@@ -15,9 +15,9 @@ export default async function CareerAssistant() {
     <main>
       <p><Link href="/search-planning">Back to job search planning</Link></p>
       <h1>Career assistant</h1>
-      {model || hosted ? <CareerForm localEnabled={Boolean(model)} hostedEnabled={Boolean(hosted)} /> : <p>The assistant is turned off.</p>}
+      {model || hosted ? <CareerForm localEnabled={Boolean(model)} hostedEnabled={Boolean(hosted)} /> : <p>The assistant is not available on this site. It runs only when EuroCareer is started on your own computer with a local Ollama model, or with Gemini from a local development server, so your text is not sent through the hosted site.</p>}
       <p><Link href="/application-tracker">Open your application and interview notes</Link></p>
-      <p>Enable a local Ollama model to use AI from this computer. Gemini is optional and only available from a configured local development server.</p>
+      {(model || hosted) && <p>Requests go to the local Ollama model on this computer, or to Gemini only when you choose it and confirm sending the text.</p>}
     </main>
   );
 }

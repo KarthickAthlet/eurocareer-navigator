@@ -28,6 +28,10 @@ function readPosting() {
 }
 
 const button = document.querySelector('#capture');
+const origin = document.querySelector('#origin');
+try {
+  origin.value = localStorage.getItem('eurocareer-origin') ?? origin.value;
+} catch {}
 const status = document.querySelector('#status');
 button.addEventListener('click', async () => {
   button.disabled = true;
@@ -37,7 +41,9 @@ button.addEventListener('click', async () => {
     const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: readPosting });
     if (!result?.description?.trim()) throw new Error('No description was found. Select it on the page, then try again.');
     if (result.description.length > descriptionLimit) throw new Error('The description is too long. Select the relevant text, then try again.');
-    await chrome.tabs.create({ url: draftUrl(document.querySelector('#origin').value, result) });
+    const url = draftUrl(origin.value, result);
+    try { localStorage.setItem('eurocareer-origin', new URL(url).origin + '/'); } catch {}
+    await chrome.tabs.create({ url });
     status.textContent = 'Draft opened. Review it before saving.';
   } catch (error) {
     status.textContent = error instanceof Error ? error.message : 'Could not capture this page.';

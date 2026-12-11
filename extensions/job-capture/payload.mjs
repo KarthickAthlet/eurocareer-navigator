@@ -2,9 +2,10 @@ export const descriptionLimit = 60000;
 
 export function draftUrl(origin, job) {
   const target = new URL(origin);
-  if (target.protocol !== 'http:' || !['localhost', '127.0.0.1'].includes(target.hostname) ||
+  const local = target.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(target.hostname);
+  if ((!local && target.protocol !== 'https:') ||
       target.username || target.password || target.pathname !== '/' || target.search || target.hash) {
-    throw new Error('Enter a local EuroCareer URL, such as http://localhost:3001.');
+    throw new Error('Enter your EuroCareer address, such as https://your-site.netlify.app or http://localhost:3001.');
   }
   const source = new URL(job.url);
   if (!['http:', 'https:'].includes(source.protocol) || source.username || source.password || source.href.length > 2048) {
