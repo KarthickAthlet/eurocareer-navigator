@@ -236,7 +236,9 @@ footer {
   display: none;
 }
 
-.destination-links :is(a, button) {
+.destination-links :is(a, button),
+main :is(button, nav a, li > a:only-child, p > a:only-child),
+main > a {
   display: inline-flex;
   align-items: center;
   min-height: 24px;

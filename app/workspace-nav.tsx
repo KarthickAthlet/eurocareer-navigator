@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
 const groups = [
@@ -24,11 +24,23 @@ const groups = [
 export default function WorkspaceNav() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return;
+      setMenuOpen(false);
+      menuButton.current?.focus();
+    }
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [menuOpen]);
 
   return (
     <aside className="workspace-sidebar">
       <Link className="workspace-brand" href="/">EuroCareer Navigator</Link>
-      <button className="workspace-menu" type="button" aria-controls="workspace-navigation" aria-expanded={menuOpen}
+      <button ref={menuButton} className="workspace-menu" type="button" aria-controls="workspace-navigation" aria-expanded={menuOpen}
         onClick={() => setMenuOpen((open) => !open)}>Menu</button>
       <nav id="workspace-navigation" aria-label="Main navigation" data-open={menuOpen}>
         {groups.map(({ name, links }) => (
