@@ -45,12 +45,40 @@ function storedRows(raw: string | null): unknown[] {
   return saved;
 }
 
+export type RecoveryCopy = { savedAt: string; raw: string };
+const maxRecoveryCopies = 5;
+
+export function recoveryCopies(): RecoveryCopy[] {
+  const stored = localStorage.getItem(recoveryKey);
+  if (stored === null) return [];
+  try {
+    const copies: unknown = JSON.parse(stored);
+    if (Array.isArray(copies) && copies.every((copy) => typeof copy?.savedAt === 'string' && typeof copy?.raw === 'string')) {
+      return copies;
+    }
+  } catch {
+    // Earlier versions stored the unreadable text itself.
+  }
+  return [{ savedAt: '', raw: stored }];
+}
+
+function keepRecoveryCopy(raw: string) {
+  const copies = recoveryCopies();
+  if (copies.some((copy) => copy.raw === raw)) return;
+  const next = [...copies, { savedAt: new Date().toISOString(), raw }].slice(-maxRecoveryCopies);
+  localStorage.setItem(recoveryKey, JSON.stringify(next));
+}
+
+export function clearRecoveryCopies() {
+  localStorage.removeItem(recoveryKey);
+}
+
 function readRows() {
   const raw = localStorage.getItem(storageKey);
   try {
     return storedRows(raw);
   } catch (error) {
-    if (raw !== null && localStorage.getItem(recoveryKey) === null) localStorage.setItem(recoveryKey, raw);
+    if (raw !== null) keepRecoveryCopy(raw);
     throw error;
   }
 }

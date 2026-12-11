@@ -15,7 +15,7 @@ import Pipeline from './pipeline';
 import { calendarDate, followUpCalendar } from '../../lib/jobs/follow-up-calendar';
 
 import { inspectApplicationBackup, listingLink } from './backup';
-import { readApplications, resetApplicationStorage, setAsideApplicationCount, statuses, unreadableApplications, validRecord, writeApplications, type Application } from './application-storage';
+import { clearRecoveryCopies, readApplications, recoveryCopies, resetApplicationStorage, setAsideApplicationCount, statuses, unreadableApplications, validRecord, writeApplications, type Application } from './application-storage';
 
 export default function ApplicationTracker({ initialApplications, listingDraft, localCalendar, locationAvailable, activityAvailable, interviewAvailable, materialsAvailable }: {
   initialApplications: Application[] | null;
@@ -45,6 +45,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
   const [storageError, setStorageError] = useState(false);
   const [storageBlocked, setStorageBlocked] = useState(false);
   const [setAsideCount, setSetAsideCount] = useState(0);
+  const [recoveryCount, setRecoveryCount] = useState(0);
   const [listingError, setListingError] = useState('');
   const [incomingNotes, setIncomingNotes] = useState('');
   const [localResumeTitles, setLocalResumeTitles] = useState<string[]>([]);
@@ -96,6 +97,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
       setStorageBlocked(true);
       setStorageError(true);
     }
+    try { setRecoveryCount(recoveryCopies().length); } catch {}
   }, [accountMode]);
 
   async function save(next: Application[], change: Parameters<typeof changeAccountApplications>[0]) {
@@ -351,7 +353,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
           }
         }}>Download original data</button>{' '}
         {storageBlocked && <button type="button" onClick={() => {
-          if (!window.confirm('Reset the tracker in this browser? Download the original data first if you want to recover it.')) return;
+          if (!window.confirm('Reset the tracker in this browser? A recovery copy of the unreadable data stays in this browser until you delete it.')) return;
           try {
             resetApplicationStorage();
             currentApplications.current = [];
@@ -363,6 +365,26 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
           }
         }}>Reset browser tracker</button>}
       </div>}
+      {!accountMode && recoveryCount > 0 && <p>
+        {recoveryCount === 1 ? 'A recovery copy of unreadable tracker data is kept in this browser.' : `${recoveryCount} recovery copies of unreadable tracker data are kept in this browser.`}{' '}
+        <button type="button" onClick={() => {
+          try {
+            const copies = recoveryCopies();
+            downloadFile(JSON.stringify(copies, null, 2), 'application/json', 'eurocareer-applications-recovery-copies.json');
+          } catch {
+            setRestoreMessage('Recovery copies could not be read.');
+          }
+        }}>Download recovery copies</button>{' '}
+        <button type="button" onClick={() => {
+          if (!window.confirm('Delete the recovery copies from this browser? Download them first if you might need them.')) return;
+          try {
+            clearRecoveryCopies();
+            setRecoveryCount(0);
+          } catch {
+            setRestoreMessage('Recovery copies could not be deleted.');
+          }
+        }}>Delete recovery copies</button>
+      </p>}
       <form key={editing?.id ?? draft?.sourceId ?? "add"} onSubmit={submitApplication}>
         <fieldset className={styles.fields} disabled={applications === null || pending}>
           <legend>{editing ? "Edit application" : "Add an application"}</legend>
