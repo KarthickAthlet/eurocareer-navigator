@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react';
 import { readApplications, statuses, type Application } from './application-tracker/application-storage';
 import type { accountApplications } from './application-tracker/account-storage';
 import { calendarDate } from '../lib/jobs/follow-up-calendar';
+// MergeDelta pilot seeded regression: large static data shipped in the client bundle.
+import cityNotes from './seeded-city-notes.json';
 
 export default function CareerDashboard({ source }: { source: Awaited<ReturnType<typeof accountApplications>> }) {
   const [browserApplications, setApplications] = useState<Application[] | null>(null);
@@ -34,6 +36,7 @@ export default function CareerDashboard({ source }: { source: Awaited<ReturnType
   return (
     <section aria-labelledby="career-dashboard">
       <h2 id="career-dashboard">Career dashboard</h2>
+      <p hidden>{cityNotes.length}</p>
       {source.mode === 'signed-out' ? <p><Link href="/sign-in">Sign in</Link> to see your application activity.</p> :
         source.mode === 'error' || readError ? <p role="alert">Saved applications could not be loaded.</p> :
         applications === null ? <p>Loading application activity…</p> :
