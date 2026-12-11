@@ -1,6 +1,9 @@
 type FeedResult = { checkedAt: string };
 const failureCooldown = 60 * 60 * 1000;
 const staleLifetime = 6 * failureCooldown;
+// The page cache revalidates hourly and may hand back the previous entry while it refreshes.
+// Only an entry older than two refresh periods means a refresh actually failed.
+const staleAfter = 2 * failureCooldown;
 
 export class JobicyFetchError extends Error {
   retryAfter: number;
@@ -28,10 +31,7 @@ export function cacheJobicyFeed<T extends FeedResult>(load: () => Promise<T>, no
     if (now() < retryAfter) return Promise.resolve(fallback());
     pending ??= load().then((result) => {
       lastGood = result;
-      const age = now() - Date.parse(result.checkedAt);
-      if (age < failureCooldown) return { result, stale: false };
-      retryAfter = now() + failureCooldown;
-      return fallback();
+      return { result, stale: now() - Date.parse(result.checkedAt) >= staleAfter };
     }).catch((error: unknown) => {
       retryAfter = now() + Math.max(failureCooldown, error instanceof JobicyFetchError ? error.retryAfter : 0);
       return fallback();
