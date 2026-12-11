@@ -3,9 +3,11 @@ import type { Metadata } from 'next';
 import ApprovedListings from './approved-listings';
 import SampleMatches from './sample-matches';
 
+// MergeDelta pilot seeded regression: duplicate title, empty description, noindex.
 export const metadata: Metadata = {
-  title: 'Find jobs | EuroCareer Navigator',
-  description: 'Find public job boards for Germany, the Netherlands, and Ireland.',
+  title: { absolute: 'EuroCareer Navigator' },
+  description: '',
+  robots: { index: false, follow: false },
 };
 
 const jobBoards = [
