@@ -10,7 +10,8 @@ import type { ListingDraft } from './listing-draft';
 import styles from './tracker.module.css';
 import AddToCalendar from './add-to-calendar';
 import LocalGmail from './local-gmail';
-import LocalDescription, { descriptionKey } from './local-description';
+import LocalDescription from './local-description';
+import { deleteDescription, maxDescriptionLength, saveDescription } from './description-store';
 import Pipeline from './pipeline';
 import { calendarDate, followUpCalendar } from '../../lib/jobs/follow-up-calendar';
 
@@ -200,13 +201,13 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
     }
 
     const record: Application = { id: crypto.randomUUID(), role, employer, status: 'Saved', createdAt: new Date().toISOString(), location: location || undefined, listingUrl, nextAction, followUpDate };
-    const description = String(fields.get('job-description') ?? '').trim().slice(0, 60000);
+    const description = String(fields.get('job-description') ?? '').trim().slice(0, maxDescriptionLength);
     if (description) {
-      try { localStorage.setItem(descriptionKey(record.id), description); }
+      try { await saveDescription(record.id, description); }
       catch { setListingError('Could not save the description in this browser. Copy the text before retrying.'); return; }
     }
     if (await save([record, ...applications], { type: 'add', records: [record] }) === null) {
-      if (description) try { localStorage.removeItem(descriptionKey(record.id)); } catch {}
+      if (description) await deleteDescription(record.id).catch(() => {});
       return;
     }
     setListingError('');
@@ -390,7 +391,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
           <legend>{editing ? "Edit application" : "Add an application"}</legend>
           {!editing && draft?.description !== undefined && <p>
             <label htmlFor="job-description">Captured description (saved in this browser only)</label><br />
-            <textarea id="job-description" name="job-description" rows={8} maxLength={60000} defaultValue={draft.description} />
+            <textarea id="job-description" name="job-description" rows={8} maxLength={maxDescriptionLength} defaultValue={draft.description} />
           </p>}
           {!editing && !draft && <p>Paste a link to the original job posting, then add the job title and employer. You can also save a role without a link.</p>}
           <label htmlFor="listing-url">Job listing URL (optional)</label>{' '}
@@ -613,7 +614,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                     onClick={async () => {
                       if (!window.confirm(`Remove ${application.role} at ${application.employer}?`)) return;
                       if (await save(applications.filter((item) => item.id !== application.id), { type: 'remove', id: application.id }) === null) return;
-                      try { localStorage.removeItem(descriptionKey(application.id)); } catch {}
+                      void deleteDescription(application.id).catch(() => {});
                       if (editing?.id === application.id) {
                         setEditingId(null);
                         setListingError('');
