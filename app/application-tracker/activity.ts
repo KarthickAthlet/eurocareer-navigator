@@ -14,3 +14,11 @@ export function isActivityEvent(value: unknown): value is ActivityEvent {
 export function readActivity(value: unknown): ActivityEvent[] {
   return Array.isArray(value) ? value.filter(isActivityEvent).slice(-200) : [];
 }
+
+// Show an event's local calendar day in the same YYYY-MM-DD form as other tracker dates.
+export function localActivityDate(at: string) {
+  const date = new Date(at);
+  if (!Number.isFinite(date.getTime())) return '';
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part, index) => String(part).padStart(index === 0 ? 4 : 2, '0')).join('-');
+}

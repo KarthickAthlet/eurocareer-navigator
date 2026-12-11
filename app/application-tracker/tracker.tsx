@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { changeAccountApplications } from './actions';
-import type { ActivityEvent } from './activity';
+import { localActivityDate, type ActivityEvent } from './activity';
 import { applicationsCsv } from './tracker-csv';
 import { decodeDrafts, resumeStorageKey } from '../resume/storage';
 import { readCapture } from './capture';
@@ -596,7 +596,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                     {application.activity?.length ? (
                       <ul>{[...application.activity].reverse().map((event, index) => (
                         <li key={`${event.at}:${index}`}>
-                          <time dateTime={event.at}>{new Date(event.at).toLocaleDateString()}</time>
+                          <time dateTime={event.at}>{localActivityDate(event.at)}</time>
                           {' · '}{event.kind === 'reply' ? 'Reply received' : `Status changed to ${event.status}`}
                         </li>
                       ))}</ul>
