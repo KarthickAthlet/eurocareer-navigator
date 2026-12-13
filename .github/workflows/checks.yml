@@ -1,10 +1,10 @@
 name: EuroCareer checks
 
+# Runs only when started by hand (Actions > EuroCareer checks > Run workflow, then pick the branch),
+# so pull requests and pushes no longer use Actions minutes. Run `npm run typecheck`, `npm test`
+# and `npm run build` locally before merging.
 on:
-  pull_request:
-    branches: [main]
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
