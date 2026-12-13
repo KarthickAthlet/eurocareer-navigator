@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import ApprovedListings from './approved-listings';
 import SampleMatches from './sample-matches';
+import { locationSearches } from '../../lib/jobs/location-search';
 
 export const metadata: Metadata = {
   title: 'Find jobs | EuroCareer Navigator',
@@ -20,6 +21,9 @@ export const dynamic = 'force-dynamic';
 export default async function JobsPage({ searchParams }: {
   searchParams: Promise<{ title?: string | string[]; location?: string | string[]; page?: string | string[] }>;
 }) {
+  const filters = await searchParams;
+  const location = typeof filters.location === 'string' ? filters.location.trim().slice(0, 80) : '';
+  const searches = locationSearches(location);
   return (
     <main>
       <Link href="/">EuroCareer Navigator</Link>
@@ -32,8 +36,15 @@ export default async function JobsPage({ searchParams }: {
         </ul>
       </nav>
 
+      {searches.length > 0 && (
+        <section aria-labelledby="location-searches">
+          <h2 id="location-searches">Search jobs in {location}</h2>
+          <p>These open public job boards with {location} already filled in.</p>
+          <ul>{searches.map(({ label, href }) => <li key={href}><a href={href}>{label}</a></li>)}</ul>
+        </section>
+      )}
       <p><Link href="/jobs/remote" prefetch={false}>Browse recent remote jobs in Europe</Link></p>
-      <ApprovedListings filters={await searchParams} />
+      <ApprovedListings filters={filters} />
 
       <section aria-labelledby="job-boards">
         <h2 id="job-boards">Job search by destination</h2>
