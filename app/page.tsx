@@ -34,20 +34,17 @@ export default async function Home() {
   const source = await accountApplications();
   return (
     <main>
-      <nav aria-label="Career tools">
-        <Link href="/application-tracker">Application tracker</Link>
-      </nav>
-      <h1>EuroCareer Navigator</h1>
-      <p>Explore career opportunities across Europe.</p>
-      <Link href="/jobs">Explore jobs</Link>{' · '}
-      <Link href="/account">Account</Link>
+      <header className="home-intro">
+        <h1>EuroCareer Navigator</h1>
+        <p>Find European jobs, track applications, and plan your next move.</p>
+        <div className="home-actions">
+          <Link className="home-primary" href="/jobs">Find jobs</Link>
+          <Link href="/application-tracker#add-application">Add an application</Link>
+        </div>
+      </header>
 
       <CareerDashboard source={source} />
 
-      <section aria-labelledby="who-it-helps">
-        <h2 id="who-it-helps">Who it helps</h2>
-        <p>Plan a European job search, shortlist roles, and keep track of your next steps.</p>
-      </section>
       <nav aria-labelledby="career-guides">
         <h2 id="career-guides">Career guides</h2>
         {guideGroups.map(({ title, links }) => (
