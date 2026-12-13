@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { gmailThreadId, type ThreadSummary } from '../../lib/google/recruiter-reply';
 
 const checkInterval = 300_000;
+export const gmailThreadKey = (id: string) => `eurocareer.gmail-thread.${id}`;
 
 export default function LocalGmail({ id, label, onReply }: { id: string; label: string; onReply: (at: string) => Promise<void> | void }) {
-  const key = `eurocareer.gmail-thread.${id}`;
+  const key = gmailThreadKey(id);
   const [thread, setThread] = useState('');
   const [linked, setLinked] = useState('');
   const [recent, setRecent] = useState<ThreadSummary[] | null>(null);
