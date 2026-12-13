@@ -7,17 +7,27 @@ import { usePathname } from 'next/navigation';
 const groups = [
   { name: 'Overview', links: [{ href: '/', label: 'Home' }] },
   { name: 'Discover', links: [{ href: '/jobs', label: 'Find jobs' }, { href: '/countries', label: 'Explore destinations' }] },
-  { name: 'Career workspace', links: [
+  { name: 'Pipeline', links: [
     { href: '/application-tracker', label: 'Application tracker' },
     { href: '/follow-ups', label: 'Follow-ups' },
-    { href: '/profile', label: 'Candidate profile' },
     { href: '/recruiters', label: 'Recruiter contacts' },
   ] },
   { name: 'Preparation', links: [
+    { href: '/profile', label: 'Candidate profile' },
     { href: '/resume', label: 'Résumé drafts' },
     { href: '/interview-prep', label: 'Interview practice' },
     { href: '/skill-roadmap', label: 'Skill roadmap' },
     { href: '/language-practice', label: 'Language practice' },
+  ] },
+  { name: 'Relocate', links: [
+    { href: '/offer-review', label: 'Compare offers' },
+    { href: '/relocation-checklist', label: 'Relocation plan' },
+    { href: '/relocation-budget', label: 'Moving budget' },
+    { href: '/document-readiness', label: 'Documents' },
+  ] },
+  { name: 'Settings', links: [
+    { href: '/account', label: 'Account' },
+    { href: '/browser-backup', label: 'Data & backup' },
   ] },
 ] as const;
 

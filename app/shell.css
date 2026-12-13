@@ -109,7 +109,7 @@ body {
   outline-offset: 2px;
 }
 
-main :is(input, select, button) {
+main :is(input, select, textarea, button) {
   box-sizing: border-box;
   max-width: 100%;
 }
@@ -126,6 +126,7 @@ main fieldset {
   --surface: #fff;
   --line: #d3ded6;
   --accent: #175b46;
+  --control-radius: 0.5rem;
 }
 
 body {
@@ -197,16 +198,17 @@ nav[aria-labelledby="career-guides"] ul {
   padding-inline-start: 1.2rem;
 }
 
-main :is(input, select, button) {
+main :is(input, select, textarea, button) {
   color: inherit;
   font: inherit;
 }
 
-main :is(input:not([type="checkbox"]), select, button) {
+main :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea, button) {
   background: var(--surface);
   border: 1px solid #71877b;
-  border-radius: 0.45rem;
-  padding: 0.35rem 0.65rem;
+  border-radius: var(--control-radius);
+  padding: 0.55rem 0.75rem;
+  min-height: 44px;
 }
 
 main button {
@@ -255,4 +257,26 @@ main > a {
   .workspace-sidebar nav[data-open="false"] {
     display: none;
   }
+}
+
+main textarea {
+  display: block;
+  width: min(100%, 45rem);
+  min-height: 8rem;
+  resize: vertical;
+}
+
+main label {
+  font-weight: 600;
+}
+
+main input[type="file"] {
+  padding: 0.5rem;
+  border: 1px dashed #71877b;
+  border-radius: var(--control-radius);
+  background: var(--surface);
+}
+
+main :is(input, select, textarea, button):focus-visible {
+  outline-color: var(--accent);
 }
