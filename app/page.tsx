@@ -34,14 +34,12 @@ export default async function Home() {
   const source = await accountApplications();
   return (
     <main>
-      <header className="home-intro">
-        <h1>EuroCareer Navigator</h1>
-        <p>Find European jobs, track applications, and plan your next move.</p>
-        <div className="home-actions">
-          <Link className="home-primary" href="/jobs">Find jobs</Link>
-          <Link href="/application-tracker#add-application">Add an application</Link>
-        </div>
-      </header>
+      <h1>EuroCareer Navigator</h1>
+      <p>Explore career opportunities across Europe.</p>
+      <div className="home-actions">
+        <Link className="home-primary" href="/jobs">Find jobs</Link>
+        <Link href="/application-tracker#add-application">Add an application</Link>
+      </div>
 
       <CareerDashboard source={source} />
 
