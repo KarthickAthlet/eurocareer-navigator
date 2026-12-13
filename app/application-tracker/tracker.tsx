@@ -496,7 +496,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
         disabled={applications === null || pending}
         onChange={restoreApplications}
       />
-      <p>JSON backups contain the applications shown in this tracker, including their activity, dates, and notes. Saved searches and résumé drafts are stored separately.</p>
+      <p>JSON backups contain the applications shown in this tracker, including their activity, dates, and notes. To back up everything in this browser in one file, including descriptions, drafts and searches, use the workspace backup.</p>
       {restoreMessage && <p role="status">{restoreMessage}</p>}
       {applications === null && !storageBlocked && <p role="status">Loading applications…</p>}
       {applications?.length === 0 && <p>No applications saved yet.</p>}
