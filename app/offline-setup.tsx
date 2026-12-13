@@ -33,7 +33,7 @@ export default function OfflineSetup() {
           check();
         });
       }
-      setStatus('Offline workspace is ready. Use your browser’s Install or Add to Home Screen option when available.');
+      setStatus('Offline workspace is ready. Applications from your account appear offline after you next open the tracker. Use your browser’s Install or Add to Home Screen option when available.');
     } catch {
       setStatus('Offline setup failed. Try again with an internet connection.');
     } finally {

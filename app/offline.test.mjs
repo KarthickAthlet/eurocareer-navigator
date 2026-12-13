@@ -46,3 +46,11 @@ test('offline worker caches its static shell and keeps account responses out of 
   assert.equal(request('/application-tracker', 'POST', 'cors'), undefined);
   assert.equal(request('https://external.test/', 'GET', 'navigate'), undefined);
 });
+
+test('the offline copy of account applications keeps only display fields', async () => {
+  const { offlineCopy } = await import('./offline-cache.ts');
+  const copy = JSON.parse(offlineCopy([
+    { role: 'Engineer', employer: 'Acme', status: 'Applied', followUpDate: '2026-12-20', interviewNotes: 'private', listingUrl: 'https://x.test' },
+  ], '2026-12-11T06:00:00.000Z'));
+  assert.deepEqual(copy, { savedAt: '2026-12-11T06:00:00.000Z', applications: [{ role: 'Engineer', employer: 'Acme', status: 'Applied', followUpDate: '2026-12-20' }] });
+});

@@ -1,4 +1,3 @@
-import OfflineSetup from './offline-setup';
 import WorkspaceNav from './workspace-nav';
 import './shell.css';
 import type { Metadata } from 'next';
@@ -19,7 +18,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <div className="workspace-content">
             <div id="page-content" tabIndex={-1}>{children}</div>
             <footer>
-              <OfflineSetup />
               <p>EuroCareer Navigator · Career planning for Europe</p>
             </footer>
           </div>

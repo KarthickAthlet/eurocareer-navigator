@@ -4,6 +4,7 @@ import { accountApplications } from './account-storage';
 import { serverAuth } from '../../lib/supabase/server';
 import { isApprovedListingId, listingDraft } from './listing-draft';
 import ApplicationTracker from './tracker';
+import OfflineSetup from '../offline-setup';
 
 export const metadata: Metadata = {
   title: 'Application tracker | EuroCareer Navigator',
@@ -53,6 +54,7 @@ export default async function ApplicationTrackerPage({ searchParams }: {
       </div>
       {!localCalendar && <p>Google Calendar events and Gmail reply tracking are available when you run EuroCareer on your own computer.</p>}
       <p><Link href="/browser-backup">Back up the whole browser workspace</Link></p>
+      <OfflineSetup />
     </main>
   );
 }
