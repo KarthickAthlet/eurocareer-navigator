@@ -32,7 +32,7 @@ export default function CareerDashboard({ source }: { source: Awaited<ReturnType
   }).sort((a, b) => a.due.localeCompare(b.due));
 
   return (
-    <section className="home-activity" aria-labelledby="career-dashboard">
+    <section aria-labelledby="career-dashboard">
       <h2 id="career-dashboard">Your next steps</h2>
       {source.mode === 'signed-out' && <p>Use this browser to track jobs, or <Link href="/sign-in">sign in</Link> to see your account applications.</p>}
       {source.mode === 'error' || readError ? <p role="alert">Saved applications could not be loaded.</p> :

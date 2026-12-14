@@ -299,15 +299,3 @@ main :is(input, select, textarea, button):focus-visible {
   font-weight: 650;
   text-decoration: none;
 }
-
-.home-activity {
-  margin-block: 1.5rem;
-  padding: clamp(1rem, 3vw, 1.5rem);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 0.9rem;
-}
-
-.home-activity > h2 {
-  margin-block-start: 0;
-}
