@@ -29,13 +29,18 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
   materialsAvailable: boolean;
 }) {
   const [draft, setDraft] = useState(listingDraft);
+  const [entryOpen, setEntryOpen] = useState(Boolean(listingDraft));
 
   useEffect(() => {
     if (listingDraft) return;
     const capture = readCapture(window.location.hash);
-    if (!capture) return;
-    setDraft({ ...capture, sourceId: 'link-capture' });
-    window.history.replaceState(window.history.state, '', '#add-application');
+    if (capture) {
+      setDraft({ ...capture, sourceId: 'link-capture' });
+      setEntryOpen(true);
+      window.history.replaceState(window.history.state, '', '#add-application');
+    } else if (window.location.hash === '#add-application') {
+      setEntryOpen(true);
+    }
   }, [listingDraft]);
   const accountMode = initialApplications !== null;
   const [applications, setApplications] = useState(initialApplications);
@@ -231,6 +236,8 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
     setListingError('');
     form.reset();
     setDraft(null);
+    setEntryOpen(false);
+    savedHeadingRef.current?.focus();
     setDueOnly(false);
     setSearch('');
     setStatusFilter('');
@@ -407,75 +414,85 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
       <form key={editing?.id ?? draft?.sourceId ?? "add"} onSubmit={submitApplication}>
         <fieldset className={styles.fields} disabled={applications === null || pending}>
           <legend>{editing ? "Edit application" : "Add an application"}</legend>
-          {!editing && draft?.description !== undefined && <p>
-            <label htmlFor="job-description">Captured description (saved in this browser only)</label><br />
-            <textarea id="job-description" name="job-description" rows={8} maxLength={maxDescriptionLength} defaultValue={draft.description} />
-          </p>}
           {!editing && !draft && <p>Paste a link to the original job posting, then add the job title and employer. You can also save a role without a link.</p>}
-          <label htmlFor="listing-url">Job listing URL (optional)</label>{' '}
-          <input
-            id="listing-url"
-            name="listing-url"
-            defaultValue={listingLink(editing ? editing.listingUrl : draft?.listingUrl)}
-            type="url"
-            maxLength={2048}
-            aria-invalid={Boolean(listingError) || undefined}
-            aria-describedby={listingError ? 'listing-url-error' : undefined}
-            onChange={() => setListingError('')}
-          />{' '}
-          <label htmlFor="role">Job title</label>{' '}
-          <input ref={roleInputRef} id="role" name="role" defaultValue={editing ? editing.role : draft?.role} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
-          <label htmlFor="employer">Employer</label>{' '}
-          <input id="employer" name="employer" defaultValue={editing ? editing.employer : draft?.employer} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
-          {locationAvailable && (<>
-            <label htmlFor="application-location">Location (optional)</label>{' '}
-            <input id="application-location" name="location" maxLength={120} defaultValue={editing ? editing.location : draft?.location} />{' '}
-          </>)}
-          <label htmlFor="next-action">Next action (optional)</label>{' '}
-          <input id="next-action" name="next-action" maxLength={160} defaultValue={editing?.nextAction} />{' '}
-          <label htmlFor="follow-up-date">Follow-up date (optional)</label>{' '}
-          <input id="follow-up-date" name="follow-up-date" type="date" defaultValue={editing?.followUpDate} />{' '}
-          {materialsAvailable && editing && (
-            <fieldset>
-              <legend>Application materials</legend>
-              <label htmlFor="resume-version">Résumé version used</label>{' '}
-              <input id="resume-version" name="resume-version" list="resume-versions" maxLength={120} defaultValue={editing.resumeVersion ?? undefined} />
-              <datalist id="resume-versions">{localResumeTitles.map((title) => <option key={title} value={title} />)}</datalist>{' '}
-              <label htmlFor="application-answers">Answers to reuse and notes</label>{' '}
-              <textarea id="application-answers" name="application-answers" maxLength={8000} defaultValue={editing.applicationAnswers ?? undefined} />
-            </fieldset>
-          )}
-          {interviewAvailable && editing && (
-            <fieldset>
-              <legend>Interview preparation</legend>
-              <label htmlFor="interview-date">Interview date</label>{' '}
-              <input id="interview-date" name="interview-date" type="date" defaultValue={editing.interviewDate ?? undefined} />{' '}
-              <label htmlFor="interview-notes">Preparation notes and questions</label>{' '}
-              <textarea id="interview-notes" name="interview-notes" maxLength={4000} defaultValue={editing.interviewNotes ?? undefined} />
-              {incomingNotes && (
-                <button type="button" onClick={(event) => {
-                  const notes = event.currentTarget.form?.elements.namedItem('interview-notes');
-                  if (!(notes instanceof HTMLTextAreaElement) || notes.value.includes(incomingNotes)) return;
-                  const combined = [notes.value, incomingNotes].filter(Boolean).join('\n\n');
-                  if (combined.length > 4000) {
-                    setAccountError('The combined interview notes exceed 4,000 characters. Copy a shorter excerpt to keep.');
-                    return;
-                  }
-                  notes.value = combined;
-                  notes.focus();
-                }}>Insert practice notes</button>
+          {!editing && <div>
+            <button type="button" aria-expanded={entryOpen} aria-controls="application-entry"
+              onClick={() => setEntryOpen((open) => !open)}>
+              {entryOpen ? 'Hide application form' : 'Add an application'}
+            </button>
+          </div>}
+          <div id="application-entry" hidden={!entryOpen && !editing}>
+            <div className={styles.fields}>
+              {!editing && draft?.description !== undefined && <p>
+                <label htmlFor="job-description">Captured description (saved in this browser only)</label><br />
+                <textarea id="job-description" name="job-description" rows={8} maxLength={maxDescriptionLength} defaultValue={draft.description} />
+              </p>}
+              <label htmlFor="listing-url">Job listing URL (optional)</label>{' '}
+              <input
+                id="listing-url"
+                name="listing-url"
+                defaultValue={listingLink(editing ? editing.listingUrl : draft?.listingUrl)}
+                type="url"
+                maxLength={2048}
+                aria-invalid={Boolean(listingError) || undefined}
+                aria-describedby={listingError ? 'listing-url-error' : undefined}
+                onChange={() => setListingError('')}
+              />{' '}
+              <label htmlFor="role">Job title</label>{' '}
+              <input ref={roleInputRef} id="role" name="role" defaultValue={editing ? editing.role : draft?.role} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
+              <label htmlFor="employer">Employer</label>{' '}
+              <input id="employer" name="employer" defaultValue={editing ? editing.employer : draft?.employer} required pattern={String.raw`.*\S.*`} maxLength={120} />{' '}
+              {locationAvailable && (<>
+                <label htmlFor="application-location">Location (optional)</label>{' '}
+                <input id="application-location" name="location" maxLength={120} defaultValue={editing ? editing.location : draft?.location} />{' '}
+              </>)}
+              <label htmlFor="next-action">Next action (optional)</label>{' '}
+              <input id="next-action" name="next-action" maxLength={160} defaultValue={editing?.nextAction} />{' '}
+              <label htmlFor="follow-up-date">Follow-up date (optional)</label>{' '}
+              <input id="follow-up-date" name="follow-up-date" type="date" defaultValue={editing?.followUpDate} />{' '}
+              {materialsAvailable && editing && (
+                <fieldset>
+                  <legend>Application materials</legend>
+                  <label htmlFor="resume-version">Résumé version used</label>{' '}
+                  <input id="resume-version" name="resume-version" list="resume-versions" maxLength={120} defaultValue={editing.resumeVersion ?? undefined} />
+                  <datalist id="resume-versions">{localResumeTitles.map((title) => <option key={title} value={title} />)}</datalist>{' '}
+                  <label htmlFor="application-answers">Answers to reuse and notes</label>{' '}
+                  <textarea id="application-answers" name="application-answers" maxLength={8000} defaultValue={editing.applicationAnswers ?? undefined} />
+                </fieldset>
               )}
-            </fieldset>
-          )}
-          <div className={styles.actions}>
-            <button type="submit">{editing ? "Save changes" : "Add application"}</button>
-            {editing && <button type="button" onClick={() => {
-              returnFocusId.current = editing.id;
-              setEditingId(null);
-              setListingError('');
-            }}>Cancel</button>}
+              {interviewAvailable && editing && (
+                <fieldset>
+                  <legend>Interview preparation</legend>
+                  <label htmlFor="interview-date">Interview date</label>{' '}
+                  <input id="interview-date" name="interview-date" type="date" defaultValue={editing.interviewDate ?? undefined} />{' '}
+                  <label htmlFor="interview-notes">Preparation notes and questions</label>{' '}
+                  <textarea id="interview-notes" name="interview-notes" maxLength={4000} defaultValue={editing.interviewNotes ?? undefined} />
+                  {incomingNotes && (
+                    <button type="button" onClick={(event) => {
+                      const notes = event.currentTarget.form?.elements.namedItem('interview-notes');
+                      if (!(notes instanceof HTMLTextAreaElement) || notes.value.includes(incomingNotes)) return;
+                      const combined = [notes.value, incomingNotes].filter(Boolean).join('\n\n');
+                      if (combined.length > 4000) {
+                        setAccountError('The combined interview notes exceed 4,000 characters. Copy a shorter excerpt to keep.');
+                        return;
+                      }
+                      notes.value = combined;
+                      notes.focus();
+                    }}>Insert practice notes</button>
+                  )}
+                </fieldset>
+              )}
+              <div className={styles.actions}>
+                <button type="submit">{editing ? "Save changes" : "Add application"}</button>
+                {editing && <button type="button" onClick={() => {
+                  returnFocusId.current = editing.id;
+                  setEditingId(null);
+                  setListingError('');
+                }}>Cancel</button>}
+              </div>
+              {listingError && <p id="listing-url-error" role="alert">{listingError}</p>}
+            </div>
           </div>
-          {listingError && <p id="listing-url-error" role="alert">{listingError}</p>}
         </fieldset>
       </form>
 
