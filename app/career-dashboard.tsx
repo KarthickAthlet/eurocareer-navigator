@@ -11,7 +11,7 @@ export default function CareerDashboard({ source }: { source: Awaited<ReturnType
   const [readError, setReadError] = useState(false);
 
   useEffect(() => {
-    if (source.mode !== 'browser') return;
+    if (source.mode !== 'browser' && source.mode !== 'signed-out') return;
     try {
       setApplications(readApplications());
     } catch {
@@ -33,9 +33,9 @@ export default function CareerDashboard({ source }: { source: Awaited<ReturnType
 
   return (
     <section aria-labelledby="career-dashboard">
-      <h2 id="career-dashboard">Career dashboard</h2>
-      {source.mode === 'signed-out' ? <p><Link href="/sign-in">Sign in</Link> to see your application activity.</p> :
-        source.mode === 'error' || readError ? <p role="alert">Saved applications could not be loaded.</p> :
+      <h2 id="career-dashboard">Your next steps</h2>
+      {source.mode === 'signed-out' && <p>Use this browser to track jobs, or <Link href="/sign-in">sign in</Link> to see your account applications.</p>}
+      {source.mode === 'error' || readError ? <p role="alert">Saved applications could not be loaded.</p> :
         applications === null ? <p>Loading application activity…</p> :
         applications.length === 0 ? <p><Link href="/application-tracker#add-application">Save your first application</Link> to see your pipeline and follow-ups here.</p> :
         <>
@@ -58,7 +58,7 @@ export default function CareerDashboard({ source }: { source: Awaited<ReturnType
             </ul>
           )}
           {followUps.length > 5 && <p>Showing 5 of {followUps.length} due follow-ups.</p>}
-          <p><Link href="/application-tracker">Open application tracker</Link></p>
+          <p><Link href="/follow-ups">View all follow-ups</Link></p>
         </>}
     </section>
   );

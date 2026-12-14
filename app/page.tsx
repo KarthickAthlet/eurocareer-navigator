@@ -35,12 +35,13 @@ export default async function Home() {
   return (
     <main>
       <nav aria-label="Career tools">
-        <Link href="/application-tracker">Application tracker</Link>
+        <Link href="/application-tracker#add-application">Add an application</Link>
       </nav>
       <h1>EuroCareer Navigator</h1>
       <p>Explore career opportunities across Europe.</p>
-      <Link href="/jobs">Explore jobs</Link>{' · '}
-      <Link href="/account">Account</Link>
+      <div className="home-actions">
+        <Link className="home-primary" href="/jobs">Find jobs</Link>
+      </div>
 
       <CareerDashboard source={source} />
 
