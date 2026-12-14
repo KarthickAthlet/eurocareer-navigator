@@ -299,3 +299,51 @@ main :is(input, select, textarea, button):focus-visible {
   font-weight: 650;
   text-decoration: none;
 }
+
+.remote-filter {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 36rem;
+}
+.remote-results {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.remote-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+}
+.remote-result h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.remote-result p {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+}
+.remote-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.approved-result {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  padding: 1rem;
+}
+
+.approved-result h3 {
+  margin-top: 0;
+}
