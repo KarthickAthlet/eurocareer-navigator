@@ -74,11 +74,11 @@ export default async function ApprovedListings({ filters }: { filters: Filters }
         data.length === 0 ? <p>{title || location
           ? 'No available listings match these filters.'
           : 'No live listings are available on this page. You can still use the job board links below.'}</p> :
-        <ul>
+        <ul className="remote-results">
           {visible.map((job) => {
             const match = explainListingMatch(preferences, job);
             return (
-            <li key={`${job.board_token}:${job.source_id}`}>
+            <li className="approved-result" key={`${job.board_token}:${job.source_id}`}>
               <h3>{job.title}</h3>
               <p>{job.employer} · {job.location ?? 'Location not listed'}</p>
               <p>Source: {{ greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby', personio: 'Personio', workable: 'Workable' }[approvedListingSource(job.source_id)]} · Checked <time dateTime={job.last_seen_at}>{job.last_seen_at.slice(0, 10)}</time> · Sponsorship unknown</p>
@@ -91,7 +91,7 @@ export default async function ApprovedListings({ filters }: { filters: Filters }
                 </details>
               )}
               <a href={job.original_url}>View original listing for {job.title}</a>
-              <p><Link href={`/application-tracker?listing=${encodeURIComponent(job.source_id)}#add-application`}>Track this job</Link></p>
+              <p><Link className="home-primary" href={`/application-tracker?listing=${encodeURIComponent(job.source_id)}#add-application`}>Track this job</Link></p>
               {!bookmarkError && <Bookmark sourceId={job.source_id} title={job.title} saved={savedIds.has(job.source_id)} />}
             </li>
             );

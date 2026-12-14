@@ -43,7 +43,7 @@ export default async function JobsPage({ searchParams }: {
           <ul>{searches.map(({ label, href }) => <li key={href}><a href={href}>{label}</a></li>)}</ul>
         </section>
       )}
-      <p><Link href="/jobs/remote" prefetch={false}>Browse recent remote jobs in Europe</Link></p>
+      <p><Link className="home-primary" href="/jobs/remote" prefetch={false}>Browse remote jobs in Europe</Link></p>
       <ApprovedListings filters={filters} />
 
       <section aria-labelledby="job-boards">
