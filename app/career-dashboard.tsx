@@ -31,6 +31,11 @@ export default function CareerDashboard({ source }: { source: Awaited<ReturnType
       : [];
   }).sort((a, b) => a.due.localeCompare(b.due));
 
+  const interviews = (applications ?? []).flatMap((application) => {
+    const date = calendarDate(application.interviewDate ?? undefined);
+    return application.status !== 'Closed' && date && date >= today ? [{ application, date }] : [];
+  }).sort((a, b) => a.date.localeCompare(b.date));
+
   return (
     <section aria-labelledby="career-dashboard">
       <h2 id="career-dashboard">Your next steps</h2>
@@ -59,6 +64,19 @@ export default function CareerDashboard({ source }: { source: Awaited<ReturnType
           )}
           {followUps.length > 5 && <p>Showing 5 of {followUps.length} due follow-ups.</p>}
           <p><Link href="/follow-ups">View all follow-ups</Link></p>
+          {interviews.length > 0 && (
+            <>
+              <h3>Upcoming interviews</h3>
+              <ul>
+                {interviews.slice(0, 3).map(({ application }) => (
+                  <li key={application.id}>
+                    <strong>{application.role}</strong> at {application.employer}
+                    {' · '}<time dateTime={application.interviewDate ?? undefined}>{application.interviewDate}</time>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </>}
     </section>
   );
