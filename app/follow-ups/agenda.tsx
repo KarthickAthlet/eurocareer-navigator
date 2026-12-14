@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { groupFollowUps } from './groups';
 import { readApplications, type Application } from '../application-tracker/application-storage';
@@ -24,7 +25,7 @@ export default function FollowUpAgenda({ initialApplications, initiallyDueOnly }
   if (!agenda) return <p>Loading follow-ups…</p>;
 
   const groups = groupFollowUps(agenda.applications, agenda.today);
-  if (!groups.length) return <p>No open applications have a follow-up date.</p>;
+  if (!groups.length) return <p>No open applications have a follow-up date. <Link href="/application-tracker">Open your tracker to schedule one.</Link></p>;
 
   const visible = dueOnly ? groups.filter(({ label }) => label !== 'Upcoming') : groups;
 
@@ -38,7 +39,7 @@ export default function FollowUpAgenda({ initialApplications, initiallyDueOnly }
       </p>
       {visible.length === 0 && <p role="status">Nothing is due today or overdue.</p>}
       {visible.map(({ label, entries }) => (
-        <section key={label} aria-label={label}>
+        <section className="follow-up-group" key={label} aria-label={label}>
           <h2>{label}</h2>
           <ul>
             {entries.map(({ application }) => (
