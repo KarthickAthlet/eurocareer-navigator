@@ -25,7 +25,13 @@ export default function FollowUpAgenda({ initialApplications, initiallyDueOnly }
   if (!agenda) return <p>Loading follow-ups…</p>;
 
   const groups = groupFollowUps(agenda.applications, agenda.today);
-  if (!groups.length) return <p>No open applications have a follow-up date. <Link href="/application-tracker">Open your tracker to schedule one.</Link></p>;
+  if (!groups.length) return (
+    <section className="follow-up-empty" aria-labelledby="follow-up-empty">
+      <h2 id="follow-up-empty">Nothing to follow up yet</h2>
+      <p>Add a follow-up date to an application and it appears here, grouped by when it is due.</p>
+      <Link className="follow-up-empty-action" href="/application-tracker">Open the application tracker</Link>
+    </section>
+  );
 
   const visible = dueOnly ? groups.filter(({ label }) => label !== 'Upcoming') : groups;
 

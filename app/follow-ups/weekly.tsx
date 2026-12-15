@@ -72,7 +72,7 @@ export default function WeeklyReview({ initialApplications }: { initialApplicati
   const { totals, bySource, byLocation, byCountry } = summary.stats;
   return (
     <>
-      <dl>{summary.rows.map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{count}</dd></div>)}</dl>
+      <dl className="weekly-stats">{summary.rows.map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{count}</dd></div>)}</dl>
       <section aria-labelledby="search-stats-title">
         <h2 id="search-stats-title">Application outcomes across all time</h2>
         <p>Counts use recorded stages. Reply time uses the first logged reply after the first logged application. Source groups use listing domains and location groups use the tracker’s saved location text.</p>

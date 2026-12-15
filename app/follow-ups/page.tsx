@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { accountApplications } from '../application-tracker/account-storage';
 import WeeklyReview from './weekly';
 import FollowUpAgenda from './agenda';
+import './follow-ups-ui.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,15 +20,15 @@ export default async function FollowUpsPage({ searchParams }: {
   return (
     <main>
       <h1>{weekly ? 'Weekly job search review' : daily ? 'Daily job search review' : 'Application follow-ups'}</h1>
-      <nav aria-label="Job search review">
-        <ul>
-          <li><Link href={daily ? '/follow-ups' : '/follow-ups?view=today'}>{daily ? 'See all follow-ups' : 'Open daily review'}</Link></li>
-          {!weekly && <li><Link href="/follow-ups?view=week">Open weekly review</Link></li>}
-          {weekly && <li><Link href="/follow-ups">See all follow-ups</Link></li>}
-          {daily && <li><Link href="/search-planning#search-shortcuts-heading">Open saved search shortcuts</Link></li>}
-        </ul>
+      <nav className="view-switch" aria-label="Follow-up views">
+        <Link href="/follow-ups" aria-current={!daily && !weekly ? 'page' : undefined}>All follow-ups</Link>
+        <Link href="/follow-ups?view=today" aria-current={daily ? 'page' : undefined}>Due today</Link>
+        <Link href="/follow-ups?view=week" aria-current={weekly ? 'page' : undefined}>Weekly review</Link>
       </nav>
-      <p><Link href="/application-tracker">Manage dates in the application tracker</Link></p>
+      <p className="follow-up-links">
+        <Link href="/application-tracker">Manage dates in the application tracker</Link>
+        {daily && <Link href="/search-planning#search-shortcuts-heading">Open saved search shortcuts</Link>}
+      </p>
       {source.mode === 'error' ? <p role="alert">Follow-ups could not be loaded.</p> :
         weekly ? (
           <>
