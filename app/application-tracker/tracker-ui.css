@@ -1,0 +1,140 @@
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The one signal colour: only for work that is due. */
+.due-tag {
+  display: inline-block;
+  padding: 0 0.45rem;
+  border-radius: 0.35rem;
+  background: #fdf0dc;
+  color: #7a4306;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.tracker-pipeline {
+  margin-block: 1rem 0;
+}
+
+main button.primary-action {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 650;
+}
+
+.tracker-empty {
+  margin-block: 1rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: var(--surface);
+  border: 1px dashed #9db3a8;
+  border-radius: 0.9rem;
+}
+
+.tracker-empty h3 {
+  margin-block: 0 0.35rem;
+}
+
+.tracker-empty p {
+  margin-block: 0 0.9rem;
+  max-width: 55ch;
+}
+
+.tracker-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  align-items: end;
+  gap: 0.6rem 1rem;
+  margin-block: 1rem 0.5rem;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+}
+
+.tracker-filters label {
+  display: block;
+  margin-block-end: 0.3rem;
+}
+
+.tracker-filters :is(input[type="search"], select) {
+  width: 100%;
+}
+
+.tracker-filters .tracker-due-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  margin: 0;
+}
+
+:is(.tracker-data, .tracker-more) {
+  margin-block: 1.25rem;
+  border-top: 1px solid var(--line);
+  padding-block-start: 0.75rem;
+}
+
+:is(.tracker-data, .tracker-more) > summary {
+  cursor: pointer;
+  font-weight: 650;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+:is(.tracker-data, .tracker-more) > summary {
+  list-style: none;
+  gap: 0.5rem;
+}
+
+:is(.tracker-data, .tracker-more) > summary::-webkit-details-marker {
+  display: none;
+}
+
+:is(.tracker-data, .tracker-more) > summary::before {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+:is(.tracker-data, .tracker-more)[open] > summary::before {
+  content: "−";
+}
+
+.application-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.application-list > li {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  padding: 0.9rem 1rem;
+}
+
+.application-list > li > p {
+  margin-block: 0.35rem;
+}
+
+.application-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0.35rem;
+}

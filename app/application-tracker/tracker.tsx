@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { changeAccountApplications } from './actions';
 import { localActivityDate, type ActivityEvent } from './activity';
@@ -8,6 +10,7 @@ import { decodeDrafts, resumeStorageKey } from '../resume/storage';
 import { readCapture } from './capture';
 import type { ListingDraft } from './listing-draft';
 import styles from './tracker.module.css';
+import './tracker-ui.css';
 import AddToCalendar from './add-to-calendar';
 import LocalGmail, { gmailThreadKey } from './local-gmail';
 import LocalDescription from './local-description';
@@ -30,6 +33,13 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
 }) {
   const [draft, setDraft] = useState(listingDraft);
   const [entryOpen, setEntryOpen] = useState(Boolean(listingDraft));
+  useEffect(() => {
+    if (window.location.hash === '#add-application') setEntryOpen(true);
+  }, []);
+  function openEntryForm() {
+    setEntryOpen(true);
+    window.setTimeout(() => document.getElementById('listing-url')?.focus(), 0);
+  }
 
   useEffect(() => {
     if (listingDraft) return;
@@ -418,7 +428,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
           {!editing && <div>
             <button type="button" aria-expanded={entryOpen} aria-controls="application-entry"
               onClick={() => setEntryOpen((open) => !open)}>
-              {entryOpen ? 'Hide application form' : 'Add an application'}
+              {entryOpen ? 'Hide application form' : 'Enter application details'}
             </button>
           </div>}
           <div id="application-entry" hidden={!entryOpen && !editing}>
@@ -497,7 +507,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
       </form>
 
       {applications !== null && applications.length > 0 && (
-        <section aria-label="Pipeline view">
+        <section className="tracker-pipeline" aria-label="Pipeline view">
           <button type="button" aria-expanded={showPipeline} aria-controls="application-pipeline" onClick={() => setShowPipeline((open) => !open)}>
             {showPipeline ? 'Hide pipeline board' : 'Show pipeline board'}
           </button>
@@ -510,51 +520,47 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
       {incomingNotes && <p role="status">{interviewAvailable
         ? 'Practice notes are ready. Edit the application you want, insert the notes, and save changes.'
         : 'Practice notes are ready. This account needs the interview notes migration before it can save them.'}</p>}
-      <label htmlFor="restore-applications">Restore from a EuroCareer JSON backup</label>{' '}
-      <input
-        id="restore-applications"
-        type="file"
-        accept=".json,application/json"
-        disabled={applications === null || pending}
-        onChange={restoreApplications}
-      />
-      <p>JSON backups contain the applications shown in this tracker, including their activity, dates, and notes. To back up everything in this browser in one file, including descriptions, drafts and searches, use the workspace backup.</p>
       {restoreMessage && <p role="status">{restoreMessage}</p>}
       {applications === null && !storageBlocked && <p role="status">Loading applications…</p>}
-      {applications?.length === 0 && <p>No applications saved yet.</p>}
+      {applications?.length === 0 && !storageBlocked && (
+        <section className="tracker-empty" aria-labelledby="tracker-empty">
+          <h3 id="tracker-empty">No applications yet</h3>
+          <p>Save each role you apply for to keep its status, follow-up date and notes in one place.</p>
+          <div className="home-actions">
+            <button type="button" className="primary-action" onClick={openEntryForm}>Add your first application</button>
+            <Link href="/jobs">Find jobs</Link>
+          </div>
+        </section>
+      )}
       {!!applications?.length && (
         <>
-          <button type="button" onClick={downloadApplications}>Export all applications (JSON)</button>{' '}
-          <button type="button" disabled={!matchingApplications.length} onClick={() =>
-            downloadFile('\uFEFF' + applicationsCsv(matchingApplications), 'text/csv;charset=utf-8', 'eurocareer-applications.csv')
-          }>Export matching applications (CSV)</button>{' '}
-          {hasCalendarFollowUps && (
+          <div className="tracker-filters">
             <div>
-              <label><input type="checkbox" checked={calendarReminder} onChange={(event) => setCalendarReminder(event.target.checked)} /> Include a calendar reminder one day before</label>{' '}
-              <button type="button" onClick={downloadFollowUps}>Export follow-ups and interviews (.ics)</button>
+              <label htmlFor="search-applications">Search applications</label>
+              <input id="search-applications" type="search" placeholder="Job title, employer or location" value={search} onChange={(event) => setSearch(event.target.value)} />
             </div>
-          )}
-          <div>
-            <label htmlFor="search-applications">Search by job title, employer, or location</label>{' '}
-            <input id="search-applications" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
-            <label htmlFor="filter-application-status">Filter by status</label>{' '}
-            <select id="filter-application-status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
-              <option value="">All statuses</option>
-              {statuses.map((status) => <option key={status}>{status}</option>)}
-            </select>{' '}
-            <label>
+            <div>
+              <label htmlFor="filter-application-status">Filter by status</label>
+              <select id="filter-application-status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
+                <option value="">All statuses</option>
+                {statuses.map((status) => <option key={status}>{status}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="sort-applications">Sort applications</label>
+              <select id="sort-applications" value={sortOrder} onChange={(event) => {
+                const value = event.target.value;
+                setSortOrder(value === 'date' || value === 'employer' ? value : 'default');
+              }}>
+                <option value="default">Default order</option>
+                <option value="date">Earliest follow-up first</option>
+                <option value="employer">Employer A–Z</option>
+              </select>
+            </div>
+            <label className="tracker-due-filter">
               <input type="checkbox" checked={dueOnly} onChange={(event) => setDueOnly(event.currentTarget.checked)} />
               Follow-ups due today or overdue
             </label>
-            <label htmlFor="sort-applications">Sort applications</label>{' '}
-            <select id="sort-applications" value={sortOrder} onChange={(event) => {
-              const value = event.target.value;
-              setSortOrder(value === 'date' || value === 'employer' ? value : 'default');
-            }}>
-              <option value="default">Default order</option>
-              <option value="date">Earliest follow-up first</option>
-              <option value="employer">Employer A–Z</option>
-            </select>{' '}
           </div>
           <p role="status">{matchingApplications.length} of {applications.length} applications shown</p>
           {matchingApplications.length === 0 && (
@@ -563,7 +569,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
         </>
       )}
       {applications !== null && matchingApplications.length > 0 && (
-        <ul>
+        <ul className="application-list">
           {matchingApplications.map((application) => {
             const url = listingLink(application.listingUrl);
             return (
@@ -575,10 +581,13 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                   <p>Next action: {application.nextAction}</p>
                 )}
                 {typeof application.followUpDate === 'string' && /^\d{4,}-\d{2}-\d{2}$/.test(application.followUpDate) && (
-                  <p>Follow up on <time dateTime={application.followUpDate}>{application.followUpDate}</time></p>
+                  <p>Follow up on <time dateTime={application.followUpDate}>{application.followUpDate}</time>
+                    {application.status !== 'Closed' && application.followUpDate <= today &&
+                      <> <span className="due-tag">{application.followUpDate === today ? 'Due today' : 'Overdue'}</span></>}
+                  </p>
                 )}
-                <label>
-                  Status for {application.role} at {application.employer}{' '}
+                <label className="application-status">
+                  Status<span className="visually-hidden"> for {application.role} at {application.employer}</span>{' '}
                   <select
                     disabled={pending}
                     value={application.status}
@@ -662,6 +671,32 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
           })}
         </ul>
       )}
+      <details className="tracker-data" open={restoreMessage ? true : undefined}>
+        <summary>Import and export</summary>
+        {!!applications?.length && <p>
+          <button type="button" onClick={downloadApplications}>Export all applications (JSON)</button>{' '}
+          <button type="button" disabled={!matchingApplications.length} onClick={() =>
+            downloadFile('\uFEFF' + applicationsCsv(matchingApplications), 'text/csv;charset=utf-8', 'eurocareer-applications.csv')
+          }>Export matching applications (CSV)</button>
+        </p>}
+        {!!applications?.length && hasCalendarFollowUps && (
+          <p>
+            <label><input type="checkbox" checked={calendarReminder} onChange={(event) => setCalendarReminder(event.target.checked)} /> Include a calendar reminder one day before</label>{' '}
+            <button type="button" onClick={downloadFollowUps}>Export follow-ups and interviews (.ics)</button>
+          </p>
+        )}
+        <p>
+          <label htmlFor="restore-applications">Restore from a EuroCareer JSON backup</label>{' '}
+          <input
+            id="restore-applications"
+            type="file"
+            accept=".json,application/json"
+            disabled={applications === null || pending}
+            onChange={restoreApplications}
+          />
+        </p>
+        <p>JSON backups contain the applications shown in this tracker, including their activity, dates, and notes. To back up everything in this browser in one file, including descriptions, drafts and searches, use the workspace backup.</p>
+      </details>
     </>
   );
 }
