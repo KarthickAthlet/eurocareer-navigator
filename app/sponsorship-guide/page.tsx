@@ -6,7 +6,6 @@ export const metadata: Metadata = { title: "Read sponsorship signals | EuroCaree
 export default function Page() {
   return (
     <main>
-      <Link href="/">EuroCareer Navigator</Link>
       <h1>{"Read sponsorship signals"}</h1>
       <p>{"Use the employer’s own wording to assess whether a role is worth investigating."}</p>
       <ul>

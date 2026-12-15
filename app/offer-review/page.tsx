@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
 import OfferComparison from './comparison';
 import PermitSalaryCheck from './permit-salary-check';
@@ -9,7 +8,6 @@ export const metadata: Metadata = { title: "Review an offer | EuroCareer Navigat
 export default function Page() {
   return (
     <main>
-      <Link href="/">EuroCareer Navigator</Link>
       <h1>{"Review an offer"}</h1>
       <p>{"Compare the terms in writing before deciding."}</p>
       <ul>

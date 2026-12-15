@@ -25,7 +25,6 @@ export default async function ApplicationTrackerPage({ searchParams }: {
 
   return (
     <main>
-      <Link href="/">EuroCareer Navigator</Link>
       <h1>Application tracker</h1>
       {localCalendar && <p>
         <Link href="/api/local-calendar?connect=1" prefetch={false}>Connect Google Calendar for this local session</Link>

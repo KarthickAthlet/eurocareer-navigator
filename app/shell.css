@@ -361,3 +361,71 @@ main :is(input, select, textarea, button):focus-visible {
   border-radius: 0.75rem;
   padding: 0.75rem 1rem;
 }
+
+/* Working pages: the serif headline stays the signature, at a size that leaves room for the work. */
+h1 {
+  font-size: clamp(2.1rem, 4vw, 3rem);
+  margin-block: 0.2em 0.35em;
+}
+
+/* Group titles read as headings inside their card instead of sitting on the border. */
+main legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-block-end: 0.75rem;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+main legend + * {
+  clear: both;
+}
+
+/* A label followed by its own control stacks above it, matching the other fields. */
+main p:has(> label[for] + :is(input:not([type="checkbox"], [type="radio"]), select)) > label {
+  display: block;
+  margin-block-end: 0.3rem;
+}
+
+main .home-primary {
+  min-height: 44px;
+  padding-block: 0;
+}
+
+@media (max-width: 48rem) {
+  .workspace-sidebar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .workspace-sidebar > .workspace-brand {
+    margin-block-end: 0;
+  }
+
+  .workspace-sidebar > nav {
+    flex-basis: 100%;
+  }
+
+  .workspace-menu {
+    background: transparent;
+    border: 1px solid #7fa596;
+    border-radius: var(--control-radius);
+    color: #eff8f2;
+    font: inherit;
+    font-weight: 600;
+    padding-inline: 0.9rem;
+    cursor: pointer;
+  }
+
+  .workspace-menu[aria-expanded="true"] {
+    background: #285446;
+  }
+}
+
+.not-found-links {
+  padding-inline-start: 1.2rem;
+}
