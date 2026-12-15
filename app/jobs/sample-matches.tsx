@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { matchVacancy, type CandidateMatchInput, type VacancyMatchInput } from '../../lib/jobs/matching';
+import './jobs-ui.css';
 
 const examples: Array<VacancyMatchInput & { title: string; place: string }> = [
   {
@@ -77,7 +78,7 @@ export default function SampleMatches() {
       <h2 id="sample-matches">Try job matching</h2>
       <p>These fictional roles show how matching works. Fit uses available evidence. A separate eligibility result shows what the example confirms.</p>
       <form onSubmit={update}>
-        <fieldset>
+        <fieldset className="match-form">
           <legend>Match preferences</legend>
           <p><label htmlFor="match-skills">Skills, separated by commas</label><br />
             <input id="match-skills" name="match-skills" defaultValue={candidate.skills.join(', ')} maxLength={500} />
@@ -94,19 +95,25 @@ export default function SampleMatches() {
           <p><label htmlFor="match-location">Preferred cities or countries, separated by commas</label><br />
             <input id="match-location" name="match-location" defaultValue={candidate.locations?.join(', ')} maxLength={300} />
           </p>
-          <p><label><input type="checkbox" name="match-confirmed" /> Confirmed eligibility only</label></p>
-          <button type="submit">Update matches</button>
+          <div className="match-form-actions">
+            <label><input type="checkbox" name="match-confirmed" /> Confirmed eligibility only</label>
+            <button type="submit">Update matches</button>
+          </div>
         </fieldset>
       </form>
       <p role="status">{matches.length} of {examples.length} sample roles shown</p>
+      <div className="match-results">
       {matches.map(({ vacancy, result }) => (
-        <article key={vacancy.title}>
-          <h3>{vacancy.title}</h3>
-          <p>{vacancy.place}</p>
+        <article key={vacancy.title} className="match-card">
+          <header>
+            <h3>{vacancy.title}</h3>
+            <p>{vacancy.place}</p>
+          </header>
+          <div className="match-bar" aria-hidden="true"><span style={{ width: `${result.fitPercent ?? 0}%` }} /></div>
           <dl>
-            <dt>Fit score</dt><dd>{result.fitPercent === null ? 'Insufficient evidence' : `${result.fitPercent}%`}</dd>
-            <dt>Evidence coverage</dt><dd>{result.evidenceCoveragePercent ?? 0}%</dd>
-            <dt>Eligibility</dt><dd>{eligibilityLabels[result.eligibility.status]}</dd>
+            <div><dt>Fit score</dt><dd>{result.fitPercent === null ? 'Insufficient evidence' : `${result.fitPercent}%`}</dd></div>
+            <div><dt>Evidence coverage</dt><dd>{result.evidenceCoveragePercent ?? 0}%</dd></div>
+            <div><dt>Eligibility</dt><dd><span className="eligibility-tag" data-status={result.eligibility.status}>{eligibilityLabels[result.eligibility.status]}</span></dd></div>
           </dl>
           <details>
             <summary>How this match was calculated</summary>
@@ -121,6 +128,7 @@ export default function SampleMatches() {
           </details>
         </article>
       ))}
+      </div>
     </section>
   );
 }
