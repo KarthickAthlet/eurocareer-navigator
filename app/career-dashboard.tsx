@@ -9,6 +9,21 @@ import { calendarDate } from '../lib/jobs/follow-up-calendar';
 export default function CareerDashboard({ source }: { source: Awaited<ReturnType<typeof accountApplications>> }) {
   const [browserApplications, setApplications] = useState<Application[] | null>(null);
   const [readError, setReadError] = useState(false);
+  const [browserSetup, setBrowserSetup] = useState<{ profile: boolean; shortlist: boolean } | null>(null);
+
+  useEffect(() => {
+    try {
+      const profile: unknown = JSON.parse(localStorage.getItem('eurocareer.candidate-profile') ?? 'null');
+      const shortlist: unknown = JSON.parse(localStorage.getItem('eurocareer.city-shortlist') ?? '[]');
+      setBrowserSetup({
+        profile: Boolean(profile && typeof profile === 'object' &&
+          Object.values(profile).some((value) => typeof value === 'string' && value.trim())),
+        shortlist: Array.isArray(shortlist) && shortlist.length > 0,
+      });
+    } catch {
+      setBrowserSetup({ profile: false, shortlist: false });
+    }
+  }, []);
 
   useEffect(() => {
     if (source.mode !== 'browser' && source.mode !== 'signed-out') return;
@@ -36,8 +51,32 @@ export default function CareerDashboard({ source }: { source: Awaited<ReturnType
     return application.status !== 'Closed' && date && date >= today ? [{ application, date }] : [];
   }).sort((a, b) => a.date.localeCompare(b.date));
 
+  const steps = [
+    { label: 'Complete your candidate profile', href: '/profile', done: browserSetup?.profile ?? false },
+    { label: 'Shortlist a destination city', href: '/countries', done: browserSetup?.shortlist ?? false },
+    { label: 'Save your first application', href: '/application-tracker#add-application', done: (applications ?? []).length > 0 },
+    { label: 'Set a follow-up date', href: '/application-tracker',
+      done: (applications ?? []).some((application) => Boolean(application.followUpDate)) },
+  ];
+  const completed = steps.filter(({ done }) => done).length;
+  const showSteps = applications !== null && browserSetup !== null && completed < steps.length;
+
   return (
-    <section aria-labelledby="career-dashboard">
+    <>
+    {showSteps && (
+      <section className="getting-started" aria-labelledby="getting-started">
+        <h2 id="getting-started">Get started</h2>
+        <p>{completed} of {steps.length} done</p>
+        <ol>
+          {steps.map(({ label, href, done }) => (
+            <li key={label} data-done={done}>
+              {done ? <><span>{label}</span><span className="visually-hidden"> (done)</span></> : <Link href={href}>{label}</Link>}
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+    {!(showSteps && applications?.length === 0) && <section aria-labelledby="career-dashboard">
       <h2 id="career-dashboard">Your next steps</h2>
       {source.mode === 'signed-out' && <p>Use this browser to track jobs, or <Link href="/sign-in">sign in</Link> to see your account applications.</p>}
       {source.mode === 'error' || readError ? <p role="alert">Saved applications could not be loaded.</p> :
@@ -45,18 +84,19 @@ export default function CareerDashboard({ source }: { source: Awaited<ReturnType
         applications.length === 0 ? <p><Link href="/application-tracker#add-application">Save your first application</Link> to see your pipeline and follow-ups here.</p> :
         <>
           <h3>Application pipeline</h3>
-          <ul style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(7rem, 1fr))', gap: '0.5rem 1rem', listStyle: 'none', padding: 0 }}>
+          <ul className="pipeline-counts">
             {statuses.map((status) => (
-              <li key={status}><strong>{applications.filter((item) => item.status === status).length}</strong>{' '}{status}</li>
+              <li key={status}><strong>{applications.filter((item) => item.status === status).length}</strong> {status}</li>
             ))}
           </ul>
           <h3>Follow-ups due</h3>
           {followUps.length === 0 ? <p>No open follow-ups are due today or overdue.</p> : (
             <ul>
-              {followUps.slice(0, 5).map(({ application }) => (
+              {followUps.slice(0, 5).map(({ application, due }) => (
                 <li key={application.id}>
-                  <strong>{application.role}</strong> at {application.employer}
-                  {' · '}<time dateTime={application.followUpDate}>{application.followUpDate}</time>
+                  <strong>{application.role}</strong> at {application.employer}{' '}
+                  <span className="due-tag">{due === today ? 'Due today' : 'Overdue'}</span>{' '}
+                  <time dateTime={application.followUpDate}>{application.followUpDate}</time>
                   {typeof application.nextAction === 'string' && application.nextAction && <p>{application.nextAction}</p>}
                 </li>
               ))}
@@ -78,6 +118,7 @@ export default function CareerDashboard({ source }: { source: Awaited<ReturnType
             </>
           )}
         </>}
-    </section>
+    </section>}
+    </>
   );
 }
