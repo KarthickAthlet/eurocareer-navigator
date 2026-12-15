@@ -1,0 +1,92 @@
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+main .home-secondary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 1rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--control-radius);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+/* Getting started: a real sequence, so it is numbered; finished steps recede. */
+.getting-started {
+  margin-block-start: 2rem;
+  padding: clamp(0.9rem, 3vw, 1.4rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 0.9rem;
+}
+
+.getting-started h2 {
+  margin-block: 0;
+}
+
+.getting-started > p {
+  margin-block: 0.2rem 0.6rem;
+  color: var(--muted);
+}
+
+.getting-started ol {
+  margin: 0;
+  padding-inline-start: 1.4rem;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.getting-started li {
+  line-height: 2.25rem;
+}
+
+.getting-started li a {
+  display: inline;
+}
+
+.getting-started li[data-done="true"] {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.pipeline-counts {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.5rem;
+}
+
+.pipeline-counts li {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  color: var(--muted);
+}
+
+.pipeline-counts strong {
+  display: block;
+  color: var(--ink);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+/* The one signal colour: only for work that is due. */
+.due-tag {
+  display: inline-block;
+  padding: 0 0.45rem;
+  border-radius: 0.35rem;
+  background: #fdf0dc;
+  color: #7a4306;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
