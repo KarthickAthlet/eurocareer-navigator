@@ -59,14 +59,17 @@ export default function CareerDashboard({ source }: { source: Awaited<ReturnType
       done: (applications ?? []).some((application) => Boolean(application.followUpDate)) },
   ];
   const completed = steps.filter(({ done }) => done).length;
-  const showSteps = applications !== null && browserSetup !== null && completed < steps.length;
+  // Until this browser's data is read, show the checklist a new visitor would see, so the page
+  // keeps its layout instead of swapping a loading line for a taller panel after hydration.
+  const loading = source.mode !== 'error' && !readError && (applications === null || browserSetup === null);
+  const showSteps = loading || completed < steps.length;
 
   return (
     <>
     {showSteps && (
-      <section className="getting-started" aria-labelledby="getting-started">
+      <section className="getting-started" aria-labelledby="getting-started" aria-busy={loading || undefined}>
         <h2 id="getting-started">Get started</h2>
-        <p>{completed} of {steps.length} done</p>
+        <p>{loading ? 'Checking your progress…' : `${completed} of ${steps.length} done`}</p>
         <ol>
           {steps.map(({ label, href, done }) => (
             <li key={label} data-done={done}>
@@ -76,7 +79,7 @@ export default function CareerDashboard({ source }: { source: Awaited<ReturnType
         </ol>
       </section>
     )}
-    {!(showSteps && applications?.length === 0) && <section aria-labelledby="career-dashboard">
+    {!(showSteps && (loading || applications?.length === 0)) && <section aria-labelledby="career-dashboard">
       <h2 id="career-dashboard">Your next steps</h2>
       {source.mode === 'signed-out' && <p>Use this browser to track jobs, or <Link href="/sign-in">sign in</Link> to see your account applications.</p>}
       {source.mode === 'error' || readError ? <p role="alert">Saved applications could not be loaded.</p> :
