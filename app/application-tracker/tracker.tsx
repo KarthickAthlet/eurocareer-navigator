@@ -521,13 +521,13 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
         ? 'Practice notes are ready. Edit the application you want, insert the notes, and save changes.'
         : 'Practice notes are ready. This account needs the interview notes migration before it can save them.'}</p>}
       {restoreMessage && <p role="status">{restoreMessage}</p>}
-      {applications === null && !storageBlocked && <p role="status">Loading applications…</p>}
-      {applications?.length === 0 && !storageBlocked && (
-        <section className="tracker-empty" aria-labelledby="tracker-empty">
-          <h3 id="tracker-empty">No applications yet</h3>
+      {/* The loading state uses the empty-state card, so a new visitor's page keeps its layout once storage is read. */}
+      {(applications === null || applications.length === 0) && !storageBlocked && (
+        <section className="tracker-empty" aria-labelledby="tracker-empty" aria-busy={applications === null || undefined}>
+          <h3 id="tracker-empty">{applications === null ? 'Loading applications…' : 'No applications yet'}</h3>
           <p>Save each role you apply for to keep its status, follow-up date and notes in one place.</p>
           <div className="home-actions">
-            <button type="button" className="primary-action" onClick={openEntryForm}>Add your first application</button>
+            <button type="button" className="primary-action" onClick={openEntryForm} disabled={applications === null}>Add your first application</button>
             <Link href="/jobs">Find jobs</Link>
           </div>
         </section>
