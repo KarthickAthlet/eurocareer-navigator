@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: "Prepare an application | EuroCareer Navigator" };
@@ -6,7 +5,6 @@ export const metadata: Metadata = { title: "Prepare an application | EuroCareer 
 export default function Page() {
   return (
     <main>
-      <Link href="/">EuroCareer Navigator</Link>
       <h1>{"Prepare an application"}</h1>
       <p>{"Gather what you need before submitting to an employer."}</p>
       <ul>

@@ -26,7 +26,6 @@ export default async function JobsPage({ searchParams }: {
   const searches = locationSearches(location);
   return (
     <main>
-      <Link href="/">EuroCareer Navigator</Link>
       <h1>Find jobs</h1>
       <p>Browse vacancies on public job boards, then save roles you want to follow up on.</p>
       <nav aria-label="Job search actions">
