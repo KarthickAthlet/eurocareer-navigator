@@ -1,0 +1,103 @@
+/* One control for the three views: the current view is filled, the others are outlined. */
+.view-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  margin-block: 0.5rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+main .view-switch a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding-inline: 0.9rem;
+  border-radius: 0.55rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+main .view-switch a[aria-current="page"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.follow-up-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+.follow-up-empty {
+  margin-block: 1rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: var(--surface);
+  border: 1px dashed #9db3a8;
+  border-radius: 0.9rem;
+}
+
+.follow-up-empty h2 {
+  margin-block: 0 0.35rem;
+  font-size: 1.25rem;
+}
+
+.follow-up-empty p {
+  margin-block: 0 0.9rem;
+  max-width: 55ch;
+}
+
+.follow-up-empty-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 1rem;
+  background: var(--accent);
+  color: #fff;
+  border-radius: var(--control-radius);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+@media (max-width: 30rem) {
+  .view-switch {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  main .view-switch a {
+    justify-content: center;
+    padding-inline: 0.4rem;
+    text-align: center;
+    font-size: 0.92rem;
+  }
+}
+
+/* Weekly figures read as a row of numbers, each with its label above. */
+.weekly-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.5rem;
+  margin-block: 1rem;
+}
+
+.weekly-stats > div {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  padding: 0.6rem 0.8rem;
+}
+
+.weekly-stats dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.weekly-stats dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
