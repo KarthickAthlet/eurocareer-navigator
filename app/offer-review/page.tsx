@@ -15,6 +15,11 @@ export default function Page() {
         <li>{"Clarify work location, start date, and any relocation support."}</li>
         <li>{"List open questions to resolve with the employer."}</li>
       </ul>
+      <nav className="offer-sections" aria-label="Sections on this page">
+        <a href="#compare-offers">Compare two offers</a>
+        <a href="#permit-salary">Check a permit salary threshold</a>
+        <a href="#take-home">Compare take-home pay</a>
+      </nav>
       <OfferComparison />
       <PermitSalaryCheck />
       <TakeHomeComparison />

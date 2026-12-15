@@ -1,5 +1,7 @@
 'use client';
 
+import './offer-ui.css';
+
 import { useState, type FormEvent } from 'react';
 import { priorities, scorePriorities } from './priorities';
 
@@ -34,10 +36,11 @@ export default function OfferComparison() {
       <h2 id="compare-offers">Compare two offers</h2>
       <p>Enter annual gross amounts in the same currency. The total includes the target bonus, which can vary.</p>
       <form onSubmit={compare} onChange={() => setResult(null)}>
-        <label htmlFor="offer-currency">Currency</label>{' '}
-        <select id="offer-currency" name="currency">
-          {currencies.map((currency) => <option key={currency}>{currency}</option>)}
-        </select>
+        <p className="offer-currency"><label htmlFor="offer-currency">Currency</label>{' '}
+          <select id="offer-currency" name="currency">
+            {currencies.map((currency) => <option key={currency}>{currency}</option>)}
+          </select>
+        </p>
         <fieldset>
           <legend>Your priorities (optional)</legend>
           <p>Choose how much each priority matters, then rate each offer from 1 to 5.</p>
@@ -52,6 +55,7 @@ export default function OfferComparison() {
             </p>
           ))}
         </fieldset>
+        <div className="offer-columns">
         {['a', 'b'].map((id) => (
           <fieldset key={id}>
             <legend>{id === 'a' ? 'Offer A' : 'Offer B'}</legend>
@@ -62,7 +66,7 @@ export default function OfferComparison() {
             <p><label htmlFor={`terms-${id}`}>Relocation, benefits, and questions</label><br /><textarea id={`terms-${id}`} name={`terms-${id}`} rows={2} maxLength={500} /></p>
             {priorities.map((priority, index) => (
               <p key={priority}>
-                <label htmlFor={`rating-${id}-${index}`}>{priority} rating (Offer {id.toUpperCase()})</label>{' '}
+                <label htmlFor={`rating-${id}-${index}`}>{priority} rating<span className="visually-hidden"> (Offer {id.toUpperCase()})</span></label>{' '}
                 <select id={`rating-${id}-${index}`} name={`rating-${id}-${index}`}>
                   <option value="">Unrated</option>
                   {[1, 2, 3, 4, 5].map((rating) => <option key={rating}>{rating}</option>)}
@@ -71,6 +75,7 @@ export default function OfferComparison() {
             ))}
           </fieldset>
         ))}
+        </div>
         <p><button type="submit">Compare offers</button></p>
       </form>
       {result && money && (

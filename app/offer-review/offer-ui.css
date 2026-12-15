@@ -1,0 +1,68 @@
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Jump links: three tools share one long page, so each is one tap away. */
+.offer-sections {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 1.25rem 0.5rem;
+  padding-block: 0.6rem;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.offer-sections a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding-inline: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+#compare-offers,
+#permit-salary,
+#take-home {
+  scroll-margin-top: 4.5rem;
+}
+
+.offer-currency label {
+  display: block;
+  margin-block-end: 0.3rem;
+}
+
+/* Offer A and Offer B side by side, so the same field lines up across both. */
+.offer-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: 0.85rem;
+  margin-block: 0.85rem;
+}
+
+.offer-columns fieldset {
+  margin: 0;
+}
+
+.offer-columns :is(input, textarea) {
+  width: 100%;
+}
+
+.offer-columns p:has(> select) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
