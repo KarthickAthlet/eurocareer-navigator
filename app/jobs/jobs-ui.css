@@ -1,0 +1,137 @@
+@media (min-width: 60rem) {
+  .match-form {
+    display: grid;
+    grid-template-columns: 2fr 1fr 2fr;
+    gap: 0 1rem;
+    align-items: end;
+  }
+
+  .match-form > :is(legend, .match-form-actions) {
+    grid-column: 1 / -1;
+  }
+}
+
+.match-form input:not([type="checkbox"]),
+.match-form select {
+  width: 100%;
+}
+
+.match-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.match-results {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.match-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  padding: 1rem 1.1rem;
+}
+
+.match-card header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+
+.match-card h3 {
+  margin: 0;
+}
+
+.match-card header p {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* The fit bar is the one visual emphasis on each card; the figure beside it carries the value. */
+.match-bar {
+  height: 0.5rem;
+  margin-block: 0.85rem 0.6rem;
+  background: #e3ebe5;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.match-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: inherit;
+}
+
+.match-card dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0 0 0.5rem;
+}
+
+.match-card dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.match-card dd {
+  margin: 0;
+  font-weight: 650;
+}
+
+.eligibility-tag {
+  display: inline-block;
+  padding: 0 0.45rem;
+  border-radius: 0.35rem;
+  background: #edf1ee;
+  font-size: 0.9rem;
+}
+
+.eligibility-tag[data-status="confirmed"] {
+  background: #dcefe4;
+  color: #12503d;
+}
+
+.eligibility-tag[data-status="ineligible"] {
+  color: var(--muted);
+}
+
+.match-card details summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.match-card details summary {
+  list-style: none;
+  gap: 0.5rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.match-card details summary::-webkit-details-marker {
+  display: none;
+}
+
+.match-card details summary::before {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  font-weight: 700;
+}
+
+.match-card details[open] summary::before {
+  content: "−";
+}
