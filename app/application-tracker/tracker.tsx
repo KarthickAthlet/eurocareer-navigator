@@ -101,12 +101,21 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
     if (accountMode && applications) cacheOfflineAccountApplications(applications);
   }, [accountMode, applications]);
 
-  const [showPipeline, setShowPipeline] = useState(false);
+  const [layout, setLayout] = useState<'list' | 'board'>('list');
   const [search, setSearch] = useState('');
-  const [dueOnly, setDueOnly] = useState(false);
+  const [view, setView] = useState<'all' | 'today' | 'overdue' | 'interviewing'>('all');
   const [calendarReminder, setCalendarReminder] = useState(false);
   const [statusFilter, setStatusFilter] = useState('');
   const [sortOrder, setSortOrder] = useState<'default' | 'date' | 'employer'>('default');
+
+  // Links from the home page open the tracker on one stage (?status=Applied) or view (?view=overdue).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const status = statuses.find((option) => option === params.get('status'));
+    if (status) setStatusFilter(status);
+    const requested = params.get('view');
+    if (requested === 'today' || requested === 'overdue' || requested === 'interviewing') setView(requested);
+  }, []);
 
   useEffect(() => {
     if (accountMode) return;
@@ -248,7 +257,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
     setDraft(null);
     setEntryOpen(false);
     savedHeadingRef.current?.focus();
-    setDueOnly(false);
+    setView('all');
     setSearch('');
     setStatusFilter('');
   }
@@ -345,18 +354,18 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
     .map((part, index) => String(part).padStart(index === 0 ? 4 : 2, '0'))
     .join('-');
   const matchingApplications = applications?.filter(({ role, employer, location, status, followUpDate }) =>
-    (!dueOnly || (
+    (view === 'all' || (view === 'interviewing' ? status === 'Interviewing' : (
       status !== 'Closed' &&
       typeof followUpDate === 'string' &&
       /^\d{4}-\d{2}-\d{2}$/.test(followUpDate) &&
-      followUpDate <= today
-    )) &&
+      (view === 'today' ? followUpDate === today : followUpDate < today)
+    ))) &&
     (statusFilter === '' || status === statusFilter) &&
     (role.toLowerCase().includes(query) || employer.toLowerCase().includes(query) || (location ?? '').toLowerCase().includes(query)),
   ) ?? [];
   if (sortOrder === 'employer') {
     matchingApplications.sort((a, b) => a.employer.localeCompare(b.employer) || a.role.localeCompare(b.role));
-  } else if (dueOnly || sortOrder === 'date') {
+  } else if (view === 'today' || view === 'overdue' || sortOrder === 'date') {
     matchingApplications.sort((a, b) =>
       (calendarDate(a.followUpDate) ?? '99999999').localeCompare(calendarDate(b.followUpDate) ?? '99999999'),
     );
@@ -506,16 +515,6 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
         </fieldset>
       </form>
 
-      {applications !== null && applications.length > 0 && (
-        <section className="tracker-pipeline" aria-label="Pipeline view">
-          <button type="button" aria-expanded={showPipeline} aria-controls="application-pipeline" onClick={() => setShowPipeline((open) => !open)}>
-            {showPipeline ? 'Hide pipeline board' : 'Show pipeline board'}
-          </button>
-          {showPipeline && <Pipeline applications={applications} disabled={pending} onMove={(application, status) => {
-            if (application.status !== status) void recordActivity(application, { kind: 'status', status, at: new Date().toISOString() });
-          }} />}
-        </section>
-      )}
       <h2 ref={savedHeadingRef} tabIndex={-1}>Saved applications</h2>
       {incomingNotes && <p role="status">{interviewAvailable
         ? 'Practice notes are ready. Edit the application you want, insert the notes, and save changes.'
@@ -557,35 +556,61 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                 <option value="employer">Employer A–Z</option>
               </select>
             </div>
-            <label className="tracker-due-filter">
-              <input type="checkbox" checked={dueOnly} onChange={(event) => setDueOnly(event.currentTarget.checked)} />
-              Follow-ups due today or overdue
-            </label>
+          </div>
+          <div className="tracker-toolbar">
+            <div className="tracker-views" role="group" aria-label="Show applications">
+              {([['all', 'All'], ['today', 'Due today'], ['overdue', 'Overdue'], ['interviewing', 'Interviewing']] as const).map(([value, label]) => (
+                <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)}>{label}</button>
+              ))}
+            </div>
+            <div className="tracker-layout" role="group" aria-label="Layout">
+              <button type="button" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}>List</button>
+              <button type="button" aria-pressed={layout === 'board'} onClick={() => setLayout('board')}>Board</button>
+            </div>
           </div>
           <p role="status">{matchingApplications.length} of {applications.length} applications shown</p>
           {matchingApplications.length === 0 && (
-            <button type="button" onClick={() => { setSearch(''); setStatusFilter(''); setDueOnly(false); setSortOrder('default'); }}>Clear filters</button>
+            <button type="button" onClick={() => { setSearch(''); setStatusFilter(''); setView('all'); setSortOrder('default'); }}>Clear filters</button>
           )}
         </>
       )}
-      {applications !== null && matchingApplications.length > 0 && (
+      {applications !== null && matchingApplications.length > 0 && layout === 'board' && (
+        <section className="tracker-pipeline" aria-label="Pipeline board">
+          <Pipeline applications={matchingApplications} disabled={pending} onMove={(application, status) => {
+            if (application.status !== status) void recordActivity(application, { kind: 'status', status, at: new Date().toISOString() });
+          }} />
+        </section>
+      )}
+      {applications !== null && matchingApplications.length > 0 && layout === 'list' && (
         <ul className="application-list">
           {matchingApplications.map((application) => {
             const url = listingLink(application.listingUrl);
             return (
               <li key={application.id}>
-                <strong>{application.role}</strong> at {application.employer}{' '}
-                {application.location && <span>· {application.location}{' '}</span>}
+                <div className="application-main">
+                <p className="application-title"><strong>{application.role}</strong> at {application.employer}{' '}
+                {application.location && <span>· {application.location}{' '}</span>}</p>
                 {url && <><a href={url} aria-label={`Open job listing for ${application.role} at ${application.employer}`}>Open job listing</a>{' '}</>}
                 {typeof application.nextAction === 'string' && application.nextAction && (
                   <p>Next action: {application.nextAction}</p>
                 )}
-                {typeof application.followUpDate === 'string' && /^\d{4,}-\d{2}-\d{2}$/.test(application.followUpDate) && (
-                  <p>Follow up on <time dateTime={application.followUpDate}>{application.followUpDate}</time>
-                    {application.status !== 'Closed' && application.followUpDate <= today &&
-                      <> <span className="due-tag">{application.followUpDate === today ? 'Due today' : 'Overdue'}</span></>}
-                  </p>
-                )}
+                <p className="application-follow-up">
+                  <label>
+                    Follow up on<span className="visually-hidden"> for {application.role} at {application.employer}</span>{' '}
+                    <input type="date" disabled={pending}
+                      value={typeof application.followUpDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(application.followUpDate) ? application.followUpDate : ''}
+                      onChange={(event) => {
+                        const followUpDate = event.currentTarget.value;
+                        if (followUpDate === (application.followUpDate ?? '') || (followUpDate && !/^\d{4}-\d{2}-\d{2}$/.test(followUpDate))) return;
+                        const record = { ...application, followUpDate };
+                        void save(currentApplications.current.map((item) => item.id === record.id ? record : item), { type: 'edit', record });
+                      }} />
+                  </label>
+                  {application.status !== 'Closed' && typeof application.followUpDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(application.followUpDate) && application.followUpDate <= today &&
+                    <> <span className="due-tag">{application.followUpDate === today ? 'Due today' : 'Overdue'}</span></>}
+                </p>
+                </div>
+                <div className="application-side">
                 <label className="application-status">
                   Status<span className="visually-hidden"> for {application.role} at {application.employer}</span>{' '}
                   <select
@@ -599,7 +624,14 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                   >
                     {statuses.map((status) => <option key={status}>{status}</option>)}
                   </select>
-                </label>{' '}
+                </label>
+                {activityAvailable && (
+                  <button type="button" className="log-reply" disabled={pending}
+                    onClick={() => void recordActivity(application, { kind: 'reply', at: new Date().toISOString() })}>
+                    Log reply<span className="visually-hidden"> for {application.role} at {application.employer}</span>
+                  </button>
+                )}
+                </div>
                 {(application.resumeVersion || application.applicationAnswers) && (
                   <details>
                     <summary>Application materials</summary>
@@ -620,10 +652,6 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                 {activityAvailable && (
                   <details>
                     <summary>Application activity</summary>
-                    <button type="button" disabled={pending}
-                      onClick={() => void recordActivity(application, { kind: 'reply', at: new Date().toISOString() })}>
-                      Record a reply
-                    </button>
                     {application.activity?.length ? (
                       <ul>{[...application.activity].reverse().map((event, index) => (
                         <li key={`${event.at}:${index}`}>
