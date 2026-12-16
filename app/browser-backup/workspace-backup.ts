@@ -14,7 +14,8 @@ const tools = [
   { key: 'eurocareer.relocation-date', label: 'Move date', format: 'date' },
   { key: 'eurocareer.language-practice', label: 'Language practice', format: 'array' },
   { key: 'eurocareer.city-shortlist', label: 'City shortlist', format: 'array' },
-  { key: 'eurocareer.document-readiness', label: 'Document readiness', format: 'array' },
+  { key: 'eurocareer.document-readiness', label: 'Documents', format: 'array' },
+  { key: 'eurocareer.guide-progress', label: 'Career guide progress', format: 'object' },
 ] as const;
 
 const gmailPrefix = 'eurocareer.gmail-thread.';

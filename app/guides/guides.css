@@ -1,0 +1,120 @@
+.guide-checklist {
+  margin-block: 1.25rem;
+  padding: clamp(1rem, 3vw, 1.4rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+}
+
+.guide-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+
+.guide-progress h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.guide-progress > span:not(.guide-bar) {
+  color: var(--muted);
+}
+
+.guide-bar {
+  flex: 1 1 8rem;
+  max-width: 14rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.guide-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.guide-checklist ol {
+  list-style: none;
+  padding: 0;
+  margin-block: 0.9rem 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.guide-checklist li {
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.6rem;
+}
+
+.guide-checklist li[data-done] {
+  background: #e7f0eb;
+}
+
+.guide-checklist li label {
+  font-weight: 500;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-height: 44px;
+  padding-block-start: 0.6rem;
+  cursor: pointer;
+}
+
+.guide-checklist li label input {
+  margin-block-start: 0.2rem;
+}
+
+.guide-step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin: 0.2rem 0 0 1.8rem;
+}
+
+main .guide-step-actions button {
+  min-height: 38px;
+  padding-inline: 0.75rem;
+}
+
+.guide-copied:empty {
+  display: none;
+}
+
+.more-guides ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0.6rem;
+  list-style: none;
+  padding: 0;
+}
+
+.more-guides li {
+  display: flex;
+  margin: 0;
+}
+
+main .more-guides li > a {
+  display: grid;
+  gap: 0.2rem;
+  flex: 1;
+  padding: 0.85rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.more-guides a strong {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.more-guides a span {
+  color: var(--muted);
+}
