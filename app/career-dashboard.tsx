@@ -6,6 +6,7 @@ import { readApplications, statuses, writeApplications, type Application } from 
 import { changeAccountApplications } from './application-tracker/actions';
 import type { accountApplications } from './application-tracker/account-storage';
 import { calendarDate } from '../lib/jobs/follow-up-calendar';
+import { formatDay, localToday, relativeDay } from '../lib/dates/friendly';
 
 export default function CareerDashboard({ source }: { source: Awaited<ReturnType<typeof accountApplications>> }) {
   const [browserApplications, setApplications] = useState<Application[] | null>(null);
@@ -134,7 +135,7 @@ export default function CareerDashboard({ source }: { source: Awaited<ReturnType
         <p className="next-action-meta">
           {focus.kind === 'overdue' && <span className="due-tag" data-urgency="overdue">{daysBetween(focus.due, today) === 1 ? '1 day overdue' : `${daysBetween(focus.due, today)} days overdue`}</span>}
           {focus.kind === 'today' && <span className="due-tag" data-urgency="today">Due today</span>}
-          {focus.kind === 'interview' && <>Interview on <time dateTime={focus.application.interviewDate ?? undefined}>{focus.application.interviewDate}</time></>}
+          {focus.kind === 'interview' && <>Interview <time dateTime={focus.application.interviewDate ?? undefined}>{relativeDay(localToday(), focus.application.interviewDate ?? '')} · {formatDay(focus.application.interviewDate ?? '')}</time></>}
           {focus.kind !== 'interview' && typeof focus.application.nextAction === 'string' && focus.application.nextAction && <> {focus.application.nextAction}</>}
         </p>
         <div className="next-action-buttons">
@@ -198,7 +199,7 @@ export default function CareerDashboard({ source }: { source: Awaited<ReturnType
                   <div>
                     <strong>{application.role}</strong> at {application.employer}{' '}
                     <span className="due-tag" data-urgency={due === today ? 'today' : 'overdue'}>{due === today ? 'Due today' : 'Overdue'}</span>{' '}
-                    <time dateTime={application.followUpDate}>{application.followUpDate}</time>
+                    <time dateTime={application.followUpDate}>{due === today ? formatDay(application.followUpDate ?? '') : `${relativeDay(localToday(), application.followUpDate ?? '')} · ${formatDay(application.followUpDate ?? '')}`}</time>
                     {typeof application.nextAction === 'string' && application.nextAction && <p>{application.nextAction}</p>}
                   </div>
                   {followUpActions(application)}
@@ -216,7 +217,7 @@ export default function CareerDashboard({ source }: { source: Awaited<ReturnType
                 {interviews.slice(0, 3).map(({ application }) => (
                   <li key={application.id}>
                     <strong>{application.role}</strong> at {application.employer}
-                    {' · '}<time dateTime={application.interviewDate ?? undefined}>{application.interviewDate}</time>
+                    {' · '}<time dateTime={application.interviewDate ?? undefined}>{formatDay(application.interviewDate ?? '')}</time> ({relativeDay(localToday(), application.interviewDate ?? '')})
                   </li>
                 ))}
               </ul>

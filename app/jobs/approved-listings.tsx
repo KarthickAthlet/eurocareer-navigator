@@ -4,6 +4,7 @@ import { explainListingMatch } from '../../lib/jobs/listing-match';
 import { readProfile } from '../profile/fields';
 import Bookmark from './saved/bookmark';
 import { serverAuth } from '../../lib/supabase/server';
+import { formatDay } from '../../lib/dates/friendly';
 
 const pageSize = 20;
 
@@ -81,7 +82,7 @@ export default async function ApprovedListings({ filters }: { filters: Filters }
             <li className="approved-result" key={`${job.board_token}:${job.source_id}`}>
               <h3>{job.title}</h3>
               <p>{job.employer} · {job.location ?? 'Location not listed'}</p>
-              <p>Source: {{ greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby', personio: 'Personio', workable: 'Workable' }[approvedListingSource(job.source_id)]} · Checked <time dateTime={job.last_seen_at}>{job.last_seen_at.slice(0, 10)}</time> · Sponsorship unknown</p>
+              <p>Source: {{ greenhouse: 'Greenhouse', lever: 'Lever', ashby: 'Ashby', personio: 'Personio', workable: 'Workable' }[approvedListingSource(job.source_id)]} · Checked <time dateTime={job.last_seen_at}>{formatDay(job.last_seen_at)}</time> · Sponsorship unknown</p>
               {!profileResult.error && match.hasPreferences && (
                 <details>
                   <summary>{match.location === 'match' ? 'Preferred location matched' :
