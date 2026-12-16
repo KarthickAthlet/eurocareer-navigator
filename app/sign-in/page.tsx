@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { authConfig } from '../../lib/supabase/config';
 import { redirect } from 'next/navigation';
 import { serverAuth } from '../../lib/supabase/server';
+import Link from 'next/link';
 import { signIn } from '../auth/actions';
 
 export const dynamic = 'force-dynamic';
@@ -22,7 +23,16 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
         <form action={signIn}>
           <button type="submit">Continue with GitHub</button>
         </form>
-      ) : <p>Sign-in is unavailable in this environment.</p>}
+      ) : (
+        <section className="state-panel" data-tone="info" aria-labelledby="sign-in-off">
+          <h2 id="sign-in-off">Account sign-in is switched off on this site</h2>
+          <p>Everything still works: your applications, notes and plans are saved in this browser. Download a backup to keep a copy or move it to another device.</p>
+          <div className="state-actions">
+            <Link className="home-primary" href="/browser-backup">Back up this browser</Link>
+            <Link href="/application-tracker">Open the application tracker</Link>
+          </div>
+        </section>
+      )}
     </main>
   );
 }

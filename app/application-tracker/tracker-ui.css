@@ -94,25 +94,6 @@ main button.primary-action {
   gap: 0.5rem;
 }
 
-:is(.tracker-data, .tracker-more) > summary::-webkit-details-marker {
-  display: none;
-}
-
-:is(.tracker-data, .tracker-more) > summary::before {
-  content: "+";
-  display: inline-grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 1px solid var(--line);
-  border-radius: 0.35rem;
-  color: var(--accent);
-  font-weight: 700;
-}
-
-:is(.tracker-data, .tracker-more)[open] > summary::before {
-  content: "−";
-}
 
 .application-list {
   list-style: none;
@@ -298,4 +279,12 @@ main .application-follow-up input[type="date"] {
 .tracker-pipeline #application-pipeline select {
   min-height: 36px;
   width: 100%;
+}
+
+/* Remove sits apart from Edit and looks destructive; it still asks before deleting. */
+main .application-list button[aria-label^="Remove"] {
+  margin-inline-start: auto;
+  border: 1px dashed #b2463a;
+  background: transparent;
+  color: #96382c;
 }

@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import InterviewPractice from './practice';
 
-export const metadata: Metadata = { title: "Prepare for interviews | EuroCareer Navigator" };
+export const metadata: Metadata = { title: "Interview practice | EuroCareer Navigator" };
 
 export default function Page() {
   return (
     <main>
-      <h1>{"Prepare for interviews"}</h1>
+      <h1>Interview practice</h1>
       <p>{"Prepare short examples you can adapt to each conversation."}</p>
       <ul>
         <li>{"Choose an example of a difficult decision and explain your reasoning."}</li>

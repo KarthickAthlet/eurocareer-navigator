@@ -3,12 +3,12 @@ import OfferComparison from './comparison';
 import PermitSalaryCheck from './permit-salary-check';
 import TakeHomeComparison from './take-home-comparison';
 
-export const metadata: Metadata = { title: "Review an offer | EuroCareer Navigator" };
+export const metadata: Metadata = { title: "Compare offers | EuroCareer Navigator" };
 
 export default function Page() {
   return (
     <main>
-      <h1>{"Review an offer"}</h1>
+      <h1>Compare offers</h1>
       <p>{"Compare the terms in writing before deciding."}</p>
       <ul>
         <li>{"Check base pay, variable pay, and when each is paid."}</li>

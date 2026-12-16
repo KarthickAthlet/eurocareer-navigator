@@ -607,7 +607,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                       }} />
                   </label>
                   {application.status !== 'Closed' && typeof application.followUpDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(application.followUpDate) && application.followUpDate <= today &&
-                    <> <span className="due-tag">{application.followUpDate === today ? 'Due today' : 'Overdue'}</span></>}
+                    <> <span className="due-tag" data-urgency={application.followUpDate === today ? 'today' : 'overdue'}>{application.followUpDate === today ? 'Due today' : 'Overdue'}</span></>}
                 </p>
                 </div>
                 <div className="application-side">

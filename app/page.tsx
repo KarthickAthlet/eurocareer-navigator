@@ -8,7 +8,7 @@ const guideGroups = [
     title: 'Plan your search',
     links: [
       { href: '/countries', label: 'Explore destinations' },
-      { href: '/search-planning', label: 'Plan your job search' },
+      { href: '/search-planning', label: 'Search planning' },
       { href: '/sponsorship-guide', label: 'Read sponsorship signals' },
     ],
   },
@@ -17,14 +17,14 @@ const guideGroups = [
     links: [
       { href: '/application-checklist', label: 'Prepare an application' },
       { href: '/recruiter-questions', label: 'Plan your recruiter questions' },
-      { href: '/interview-prep', label: 'Prepare for interviews' },
+      { href: '/interview-prep', label: 'Interview practice' },
     ],
   },
   {
     title: 'Decide and relocate',
     links: [
-      { href: '/offer-review', label: 'Review an offer' },
-      { href: '/relocation-checklist', label: 'Plan a relocation' },
+      { href: '/offer-review', label: 'Compare offers' },
+      { href: '/relocation-checklist', label: 'Relocation plan' },
     ],
   },
 ];

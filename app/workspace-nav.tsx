@@ -23,9 +23,25 @@ function browserCounts(): Counts | null {
   }
 }
 
+// Pages without their own sidebar item highlight the item they belong to.
+const parents: Record<string, string> = {
+  '/sponsorship-guide': '/jobs',
+  '/application-checklist': '/application-tracker',
+  '/recruiter-questions': '/recruiters',
+  '/career-assistant': '/account',
+  '/sign-in': '/account',
+};
+
+function currentState(pathname: string, href: string) {
+  if (pathname === href) return 'page' as const;
+  if (href !== '/' && pathname.startsWith(href + '/')) return 'location' as const;
+  if (parents[pathname] === href) return 'location' as const;
+  return undefined;
+}
+
 const groups = [
   { name: 'Overview', links: [{ href: '/', icon: 'home', label: 'Home' }] },
-  { name: 'Discover', links: [{ href: '/jobs', icon: 'search', label: 'Find jobs' }, { href: '/countries', icon: 'pin', label: 'Explore destinations' }] },
+  { name: 'Discover', links: [{ href: '/jobs', icon: 'search', label: 'Find jobs' }, { href: '/countries', icon: 'pin', label: 'Explore destinations' }, { href: '/search-planning', icon: 'compass', label: 'Search planning' }] },
   { name: 'Pipeline', links: [
     { href: '/application-tracker', icon: 'board', label: 'Application tracker' },
     { href: '/follow-ups', icon: 'bell', label: 'Follow-ups' },
@@ -43,6 +59,7 @@ const groups = [
     { href: '/relocation-checklist', icon: 'route', label: 'Relocation plan' },
     { href: '/relocation-budget', icon: 'wallet', label: 'Moving budget' },
     { href: '/document-readiness', icon: 'folder', label: 'Documents' },
+    { href: '/work-permits', icon: 'shield', label: 'Work permits' },
   ] },
   { name: 'Settings', links: [
     { href: '/account', icon: 'account', label: 'Account' },
@@ -95,7 +112,7 @@ export default function WorkspaceNav() {
                 return (
                 <li key={href}>
                   <Link href={href} onClick={() => setMenuOpen(false)}
-                    aria-current={pathname === href ? 'page' : href !== '/' && pathname.startsWith(href + '/') ? 'location' : undefined}>
+                    aria-current={currentState(pathname, href)}>
                     <NavIcon name={icon} />
                     <span className="nav-label">{label}</span>
                     {badge && <span className={badge.urgent ? 'nav-badge nav-badge-urgent' : 'nav-badge'}>

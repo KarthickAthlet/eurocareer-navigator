@@ -8,11 +8,11 @@ export default function NotFound() {
     <main>
       <h1>Page not found</h1>
       <p>This address does not match a page in EuroCareer Navigator. It may have moved, or the link may be mistyped.</p>
-      <ul className="not-found-links">
-        <li><Link href="/">Go to the home page</Link></li>
-        <li><Link href="/jobs">Find jobs</Link></li>
-        <li><Link href="/application-tracker">Open your application tracker</Link></li>
-      </ul>
+      <div className="state-actions">
+        <Link className="home-primary" href="/">Go to the home page</Link>
+        <Link href="/jobs">Find jobs</Link>
+        <Link href="/application-tracker">Open your application tracker</Link>
+      </div>
     </main>
   );
 }

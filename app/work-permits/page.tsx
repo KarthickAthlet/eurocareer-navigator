@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-export const metadata: Metadata = { title: 'Work permit research | EuroCareer Navigator' };
+export const metadata: Metadata = { title: 'Work permits | EuroCareer Navigator' };
 
 const destinations = [
   {
@@ -30,7 +30,7 @@ const destinations = [
 export default function WorkPermitsPage() {
   return (
     <main className="destination-links">
-      <h1>Work permit research</h1>
+      <h1>Work permits</h1>
       <p>Pick a destination and check the current requirements with its official authority before making plans.</p>
       <nav aria-label="Work permit destinations">
         <ul>{destinations.map(({ id, name }) => <li key={id}><a href={`#${id}`}>{name}</a></li>)}</ul>

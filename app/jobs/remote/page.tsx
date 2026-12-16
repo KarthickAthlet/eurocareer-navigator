@@ -38,7 +38,17 @@ export default async function RemoteJobs() {
       <p><Link href="/jobs">Back to Find Jobs</Link></p>
       <h1>Remote jobs in Europe</h1>
       <p>Recent vacancies from <a href="https://jobicy.com/">Jobicy</a>. Open a listing there to see the employer’s requirements and application instructions.</p>
-      {result === null ? <p role="alert">Jobicy listings are temporarily unavailable. Try again later.</p> : (
+      {result === null ? (
+        <section className="state-panel" role="alert" aria-labelledby="remote-unavailable">
+          <h2 id="remote-unavailable">Remote listings could not be loaded</h2>
+          <p>Jobicy did not respond just now. This usually clears within a few minutes.</p>
+          <div className="state-actions">
+            <a className="home-primary" href="/jobs/remote">Try again</a>
+            <Link href="/jobs">Search job boards instead</Link>
+            <Link href="/search-planning#search-shortcuts-heading">Open your search shortcuts</Link>
+          </div>
+        </section>
+      ) : (
         <>
           {stale && <p role="status">Showing the last successful refresh. Availability may have changed.</p>}
           <p>Feed last fetched <time dateTime={result.checkedAt}>{result.checkedAt.slice(0, 16).replace('T', ' ')} UTC</time>.</p>

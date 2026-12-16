@@ -3,12 +3,12 @@ import type { Metadata } from 'next';
 import RelocationPlanner from './planner';
 import RelocationTimeline from './timeline';
 
-export const metadata: Metadata = { title: "Plan a relocation | EuroCareer Navigator" };
+export const metadata: Metadata = { title: "Relocation plan | EuroCareer Navigator" };
 
 export default function Page() {
   return (
     <main>
-      <h1>{"Plan a relocation"}</h1>
+      <h1>Relocation plan</h1>
       <p>{"Organize the practical steps around a possible move."}</p>
       <RelocationTimeline />
       <RelocationPlanner />

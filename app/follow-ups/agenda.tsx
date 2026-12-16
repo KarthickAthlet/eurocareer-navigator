@@ -8,7 +8,8 @@ import { readApplications, type Application } from '../application-tracker/appli
 export default function FollowUpAgenda({ initialApplications, initiallyDueOnly }: { initialApplications: Application[] | null; initiallyDueOnly: boolean }) {
   const [agenda, setAgenda] = useState<{ applications: Application[]; today: string } | null>(null);
   const [error, setError] = useState(false);
-  const [dueOnly, setDueOnly] = useState(initiallyDueOnly);
+  // The Due today tab shows overdue and due items; the All tab adds upcoming ones.
+  const dueOnly = initiallyDueOnly;
 
   useEffect(() => {
     try {
@@ -37,12 +38,6 @@ export default function FollowUpAgenda({ initialApplications, initiallyDueOnly }
 
   return (
     <>
-      <p>
-        <label>
-          <input type="checkbox" checked={dueOnly} onChange={(event) => setDueOnly(event.target.checked)} />{' '}
-          Show only overdue and due today
-        </label>
-      </p>
       {visible.length === 0 && <p role="status">Nothing is due today or overdue.</p>}
       {visible.map(({ label, entries }) => (
         <section className="follow-up-group" key={label} aria-label={label}>
