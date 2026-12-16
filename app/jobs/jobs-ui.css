@@ -1,12 +1,12 @@
 @media (min-width: 60rem) {
   .match-form {
     display: grid;
-    grid-template-columns: 2fr 1fr 2fr;
+    grid-template-columns: 1fr 2fr;
     gap: 0 1rem;
     align-items: end;
   }
 
-  .match-form > :is(legend, .match-form-actions) {
+  .match-form > :is(legend, .match-form-actions, .match-skills) {
     grid-column: 1 / -1;
   }
 }
@@ -134,4 +134,252 @@
 
 .match-card details[open] summary::before {
   content: "−";
+}
+
+.sample-banner {
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.6rem;
+  background: #eef3f0;
+  color: var(--ink);
+}
+
+.match-skills > label {
+  display: block;
+  font-weight: 650;
+  margin-block-end: 0.3rem;
+}
+
+/* Skill chips sit inside one field-like box together with the text input. */
+.skill-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.5rem;
+  background: #fff;
+  border: 1px solid #8a9a92;
+  border-radius: var(--control-radius);
+}
+
+.skill-input:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.skill-input ul {
+  display: contents;
+  list-style: none;
+}
+
+.skill-input li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.1rem 0.15rem 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: #e3eee8;
+  font-weight: 600;
+}
+
+main .skill-input li button {
+  min-height: 32px;
+  min-width: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+main .skill-input input {
+  flex: 1 1 8rem;
+  min-width: 8rem;
+  border: 0;
+  outline: none;
+  padding-inline: 0.2rem;
+}
+
+.field-help {
+  margin-block: 0.25rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.skill-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-block: 0.25rem 0.75rem;
+}
+
+main .skill-suggestions button {
+  min-height: 34px;
+  padding-inline: 0.7rem;
+  border-radius: 999px;
+  border: 1px dashed #8a9a92;
+  background: transparent;
+  font-weight: 500;
+}
+
+/* Which of the role's skills you have, and which you don't. */
+.skill-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  padding: 0;
+  margin-block: 0.6rem;
+}
+
+.skill-evidence li {
+  padding: 0.05rem 0.55rem;
+  border-radius: 0.4rem;
+  font-size: 0.9rem;
+  border: 1px solid var(--line);
+}
+
+.skill-evidence li[data-match="yes"] {
+  background: #dcefe4;
+  border-color: #b5d6c3;
+  color: #12503d;
+  font-weight: 600;
+}
+
+.skill-evidence li[data-match="no"] {
+  background: #fbeceb;
+  border-color: #efc9c6;
+  color: #7c2620;
+}
+
+.skill-evidence li[data-match="preferred"] {
+  color: var(--muted);
+}
+
+.fit-caveat {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+/* Find jobs sections are reached through link tabs; the current one is filled. */
+.page-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  margin-block: 0.5rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+main .page-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding-inline: 0.95rem;
+  border-radius: 0.55rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+main .page-tabs a[aria-current="page"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.query-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0.3rem 0.15rem 0.75rem;
+  border-radius: 999px;
+  background: #e3eee8;
+  font-weight: 600;
+}
+
+main .query-chip a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.board-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.6rem;
+  list-style: none;
+  padding: 0;
+}
+
+.board-cards li {
+  display: flex;
+  margin: 0;
+}
+
+main .board-cards li > a {
+  display: block;
+  flex: 1;
+  padding: 0.85rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.board-cards a:hover {
+  border-color: var(--accent);
+}
+
+.board-cards strong {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.board-cards span {
+  display: block;
+  color: var(--accent);
+  font-weight: 650;
+  text-decoration: underline;
+}
+
+.board-cards small {
+  color: var(--muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.eligibility-tag[data-status="ineligible"] {
+  background: #fbeceb;
+  color: #7c2620;
+}
+
+@media (max-width: 40rem) {
+  .page-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+
+  main .page-tabs a {
+    justify-content: center;
+    padding-inline: 0.4rem;
+    text-align: center;
+  }
 }
