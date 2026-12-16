@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 
 const storageKey = 'eurocareer.interview-practice';
 const prompts = [
@@ -43,10 +43,10 @@ export default function InterviewPractice() {
     setDrafts(restored);
   }, []);
 
-  function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  // Notes save as you type, so switching topics never loses work.
+  function save(form: HTMLFormElement) {
     if (!drafts) return;
-    const data = new FormData(event.currentTarget);
+    const data = new FormData(form);
     const next = {
       ...drafts,
       [prompt.id]: {
@@ -57,24 +57,20 @@ export default function InterviewPractice() {
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
       setDrafts(next);
-      setDirty(false);
-      setMessage('Practice notes saved in this browser.');
+      setMessage('Saved automatically in this browser.');
     } catch {
-      setMessage('Practice notes could not be saved.');
+      setMessage('Practice notes could not be saved. Copy your notes before leaving this page.');
     }
   }
 
   const draft = drafts?.[prompt.id];
-  const [dirty, setDirty] = useState(false);
 
   return (
     <section aria-labelledby="interview-practice">
       <h2 id="interview-practice">Practice an interview answer</h2>
-      <p>Save notes and a self-review for each prompt in this browser. Save before switching topics.</p>
+      <p>Write notes and a self-review for each prompt. They are saved in this browser as you type.</p>
       <label htmlFor="practice-topic">Topic</label>{' '}
       <select id="practice-topic" value={selected} onChange={(event) => {
-        if (dirty && !window.confirm('Discard unsaved changes to this answer?')) return;
-        setDirty(false);
         setSelected(event.currentTarget.value);
         setMessage('');
       }}>
@@ -83,7 +79,7 @@ export default function InterviewPractice() {
       <h3>{prompt.title}</h3>
       <p>{prompt.question}</p>
       {drafts && (
-        <form key={prompt.id} onChange={() => setDirty(true)} onSubmit={save}>
+        <form key={prompt.id} onChange={(event) => save(event.currentTarget)} onSubmit={(event) => { event.preventDefault(); save(event.currentTarget); }}>
           <p>
             <label htmlFor="practice-notes">Answer notes</label><br />
             <textarea id="practice-notes" name="practice-notes" rows={6} maxLength={6000} defaultValue={draft?.notes} />
@@ -97,7 +93,6 @@ export default function InterviewPractice() {
               </label></p>
             ))}
           </fieldset>
-          <p><button type="submit">Save practice</button></p>
         </form>
       )}
       {message && <p role="status">{message}</p>}

@@ -85,6 +85,7 @@ export default function ResumeDrafts() {
       return;
     }
     const before = target.value;
+    if (before.trim() && !window.confirm('Replace the text in the editor with this file? The current editor text will be lost unless it is saved as a draft.')) return;
     try {
       const text = normalizeResumeText(await file.text());
       if (textInput.current !== target || target.value !== before) return;
@@ -116,7 +117,7 @@ export default function ResumeDrafts() {
           <legend>{selected ? 'Edit draft' : 'New draft'}</legend>
           <p><label htmlFor="draft-title">Draft name</label><br />
             <input id="draft-title" name="title" defaultValue={selected?.title} maxLength={120} required /></p>
-          <p><label htmlFor="draft-file">Replace the editor text with a .txt file (optional)</label><br />
+          <p><label htmlFor="draft-file">Load text from a .txt file (optional, replaces the editor text)</label><br />
             <input type="file" id="draft-file" accept=".txt,text/plain" onChange={importText} /></p>
           <p><label htmlFor="draft-text">Résumé text</label><br />
             <textarea ref={textInput} id="draft-text" name="text" defaultValue={selected?.text ?? handoff} maxLength={maxResumeLength} rows={12} required /></p>

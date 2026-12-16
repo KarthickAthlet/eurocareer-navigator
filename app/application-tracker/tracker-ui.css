@@ -288,3 +288,37 @@ main .application-list button[aria-label^="Remove"] {
   background: transparent;
   color: #96382c;
 }
+
+/* Confirmation toast with Undo, pinned to the bottom of the screen. */
+.toast-region {
+  position: fixed;
+  inset-inline: 1rem;
+  bottom: 1rem;
+  z-index: 20;
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0.7rem 0.9rem 0.7rem 1.1rem;
+  border-radius: 0.8rem;
+  background: #173b2f;
+  color: #fff;
+  box-shadow: 0 10px 28px -12px rgb(0 0 0 / 0.5);
+  pointer-events: auto;
+}
+
+main .toast button {
+  min-height: 40px;
+  padding-inline: 0.9rem;
+  border: 1px solid #9cc7b4;
+  background: transparent;
+  color: #fff;
+  font-weight: 650;
+}
