@@ -1,9 +1,13 @@
 'use client';
 
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { indexedDescriptions, readDescription, saveDescription } from '../application-tracker/description-store';
 import { loadWorkspaceFromAccount, saveWorkspaceToAccount } from './actions';
 import { browserStore, exportWorkspace, inspectWorkspace, maxBackupBytes, restoreWorkspace, type RestoreMode } from './workspace-backup';
+import { formatDay, localToday, relativeDay } from '../../lib/dates/friendly';
+import './backup-ui.css';
+
+const lastBackupKey = 'eurocareer.last-backup';
 
 type Preview = ReturnType<typeof inspectWorkspace> & { source: string };
 
@@ -29,6 +33,16 @@ export default function BackupControls({ account }: { account: boolean }) {
   const [pending, setPending] = useState(false);
   const importRevision = useRef(0);
   const [message, setMessage] = useState('');
+  const [lastBackup, setLastBackup] = useState<string | null | undefined>(undefined);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(lastBackupKey);
+      setLastBackup(saved && /^\d{4}-\d{2}-\d{2}$/.test(saved) ? saved : null);
+    } catch {
+      setLastBackup(null);
+    }
+  }, []);
 
   async function download() {
     try {
@@ -51,6 +65,9 @@ export default function BackupControls({ account }: { account: boolean }) {
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 30000);
       setMessage('Workspace backup downloaded.');
+      const today = localToday();
+      try { localStorage.setItem(lastBackupKey, today); } catch {}
+      setLastBackup(today);
     } catch {
       setMessage('Browser storage could not be read.');
     }
@@ -115,13 +132,25 @@ export default function BackupControls({ account }: { account: boolean }) {
 
   return (
     <>
-      <p><button type="button" disabled={pending} onClick={() => void download()}>Download browser workspace</button></p>
+      <p className="last-backup" data-none={lastBackup === null || undefined}>
+        {lastBackup === undefined ? 'Checking when this browser was last backed up…'
+          : lastBackup ? <>Last backup from this browser: <time dateTime={lastBackup}>{formatDay(lastBackup)}</time> ({relativeDay(localToday(), lastBackup)})</>
+            : 'No backup has been downloaded from this browser yet.'}
+      </p>
+      <p><button type="button" className="backup-primary" disabled={pending} onClick={() => void download()}>Download a backup file</button></p>
       {account && <p>
         <button type="button" disabled={pending} onClick={() => void saveToAccount()}>Save this workspace to my account</button>{' '}
         <button type="button" disabled={pending} onClick={() => void previewAccount()}>Restore from my account</button>
       </p>}
-      <p><label htmlFor="workspace-file">Preview a workspace backup</label>{' '}
-        <input id="workspace-file" type="file" accept=".json,application/json" disabled={pending} onChange={readFile} /></p>
+      <h2>Restore from a backup file</h2>
+      <p>Choosing a file only shows what it contains. Nothing in this browser changes until you choose how to restore and press Restore.</p>
+      <div className="dropzone" data-disabled={pending || undefined}>
+        <label htmlFor="workspace-file">
+          <strong>Choose a backup file</strong>
+          <span>or drop it here · .json, up to 10 MB</span>
+        </label>
+        <input id="workspace-file" type="file" accept=".json,application/json" disabled={pending} onChange={readFile} />
+      </div>
       {preview && <section aria-label="Backup preview">
         <p>From {preview.source}:</p>
         {preview.items.length ? <ul>{preview.items.map(({ key, label }) => <li key={key}>{label}</li>)}</ul> : <p>No recognised tools can be restored.</p>}

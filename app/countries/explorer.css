@@ -1,0 +1,103 @@
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.destination-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.25rem;
+  margin-block: 1rem;
+}
+
+.destination-filter {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+}
+
+main .destination-filter button {
+  min-height: 38px;
+  padding-inline: 0.8rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  font-weight: 600;
+}
+
+main .destination-filter button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+.shortlist-count {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* One card per city: the shortlist toggle sits with the name, links below. */
+.city-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.7rem;
+  list-style: none;
+  padding: 0;
+}
+
+.city-cards > li {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+}
+
+.city-cards > li[data-saved] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.city-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.city-card-head h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+main .city-card-head button {
+  min-height: 40px;
+  padding-inline: 0.85rem;
+}
+
+main .city-card-head button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.city-permit {
+  margin-block: 0.5rem 0.25rem;
+  color: var(--muted);
+}
+
+.city-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0.4rem 0 0;
+}

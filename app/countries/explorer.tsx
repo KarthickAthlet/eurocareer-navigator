@@ -3,12 +3,20 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { countries, readCityShortlist } from './destinations';
+import './explorer.css';
+
+const permitAuthorities: Record<string, string> = {
+  Germany: 'Make it in Germany',
+  Netherlands: 'Immigration and Naturalisation Service (IND)',
+  Ireland: 'Department of Enterprise, Tourism and Employment',
+};
 
 const storageKey = 'eurocareer.city-shortlist';
 
 export default function CityExplorer() {
   const [shortlist, setShortlist] = useState<string[] | null>(null);
   const [onlySaved, setOnlySaved] = useState(false);
+  const [country, setCountry] = useState('All');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -34,33 +42,45 @@ export default function CityExplorer() {
 
   return (
     <>
-      <p><label>
-        <input type="checkbox" checked={onlySaved} disabled={shortlist === null}
-          onChange={(event) => setOnlySaved(event.currentTarget.checked)} />{' '}
-        Show shortlisted cities only
-      </label></p>
-      {shortlist && <p role="status">{shortlist.length} shortlisted</p>}
+      <div className="destination-toolbar">
+        <div className="destination-filter" role="group" aria-label="Country">
+          {['All', ...countries.map(({ name }) => name)].map((name) => (
+            <button key={name} type="button" aria-pressed={country === name} onClick={() => setCountry(name)}>{name}</button>
+          ))}
+        </div>
+        <label>
+          <input type="checkbox" checked={onlySaved} disabled={shortlist === null}
+            onChange={(event) => setOnlySaved(event.currentTarget.checked)} />{' '}
+          Shortlisted only
+        </label>
+        {shortlist && <p role="status" className="shortlist-count">{shortlist.length === 1 ? '1 city shortlisted' : `${shortlist.length} cities shortlisted`}</p>}
+      </div>
       {error && <p role="alert">{error}</p>}
       {onlySaved && shortlist?.length === 0 && <p>Your shortlist is empty. Show all cities to add one.</p>}
-      {countries.map(({ name, cities }) => {
+      {countries.filter(({ name }) => country === 'All' || name === country).map(({ name, cities }) => {
         const visible = cities.filter(({ id }) => !onlySaved || shortlist?.includes(id));
         return visible.length > 0 && (
-          <section key={name} aria-label={name}>
-            <h2>{name}</h2>
-            <ul>
-              {visible.map(({ id, name: city, official }) => (
-                <li key={id}>
-                  <h3>{city}</h3>
-                  <p><a href={official}>{city} official city services</a>{' · '}
-                    <Link href={{ pathname: '/jobs', query: { location: city } }}>Search jobs in {city}</Link>
-                  </p>
-                  <p><label>
-                    <input type="checkbox" checked={shortlist?.includes(id) ?? false} disabled={shortlist === null}
-                      onChange={(event) => toggle(id, event.currentTarget.checked)} />{' '}
-                    Shortlist {city}
-                  </label></p>
-                </li>
-              ))}
+          <section key={name} aria-labelledby={`country-${name}`}>
+            <h2 id={`country-${name}`}>{name}</h2>
+            <ul className="city-cards">
+              {visible.map(({ id, name: city, official }) => {
+                const saved = shortlist?.includes(id) ?? false;
+                return (
+                  <li key={id} data-saved={saved || undefined}>
+                    <div className="city-card-head">
+                      <h3>{city}</h3>
+                      <button type="button" aria-pressed={saved} disabled={shortlist === null} onClick={() => toggle(id, !saved)}>
+                        {saved ? 'Shortlisted' : 'Shortlist'}<span className="visually-hidden"> {city}</span>
+                      </button>
+                    </div>
+                    <p className="city-permit">Work permits: <Link href={`/work-permits#${name.toLowerCase()}`}>{permitAuthorities[name]}</Link></p>
+                    <p className="city-links">
+                      <Link href={{ pathname: '/jobs', query: { location: city } }}>Search jobs in {city}</Link>
+                      <a href={official}>Official city services<span className="visually-hidden"> for {city}</span></a>
+                    </p>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         );
