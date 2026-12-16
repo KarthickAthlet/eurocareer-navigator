@@ -3,7 +3,7 @@ import { serverAuth } from '../../lib/supabase/server';
 import BackupControls from './backup-controls';
 import OfflineSetup from '../offline-setup';
 
-export const metadata: Metadata = { title: 'Browser backup | EuroCareer Navigator' };
+export const metadata: Metadata = { title: 'Data & backup | EuroCareer Navigator' };
 export const dynamic = 'force-dynamic';
 
 export default async function BrowserBackup() {

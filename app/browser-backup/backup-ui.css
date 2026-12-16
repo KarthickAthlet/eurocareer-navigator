@@ -1,0 +1,71 @@
+
+.last-backup {
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.6rem;
+  background: #e7f0eb;
+  color: #1d5c46;
+  font-weight: 600;
+}
+
+.last-backup[data-none] {
+  background: #fbf0dc;
+  color: #7a5410;
+}
+
+main button.backup-primary.backup-primary {
+  min-height: 44px;
+  padding-inline: 1.1rem;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 650;
+}
+
+/* The file input covers the whole drop area, so clicking or dropping a file both work. */
+.dropzone {
+  position: relative;
+  margin-block: 0.75rem 1rem;
+  border: 2px dashed #9db3a8;
+  border-radius: 0.9rem;
+  background: var(--surface);
+}
+
+.dropzone:focus-within,
+.dropzone:hover {
+  border-color: var(--accent);
+}
+
+.dropzone:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dropzone label {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+.dropzone label strong {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.dropzone label span {
+  color: var(--muted);
+}
+
+.dropzone input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.dropzone[data-disabled] {
+  opacity: 0.6;
+}
