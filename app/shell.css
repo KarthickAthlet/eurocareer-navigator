@@ -5,7 +5,7 @@ body {
 
 .workspace {
   display: grid;
-  grid-template-columns: 15rem minmax(0, 1fr);
+  grid-template-columns: 17rem minmax(0, 1fr);
   min-height: 100vh;
 }
 
@@ -452,4 +452,65 @@ main .home-primary {
     align-items: center;
     min-height: 44px;
   }
+}
+
+/* Sidebar icons and counts: icons sit in a fixed column so labels line up. */
+.workspace-nav-group a {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.nav-icon {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.75;
+}
+
+.workspace-nav-group a[aria-current] .nav-icon {
+  opacity: 1;
+}
+
+.nav-label {
+  flex: 1;
+}
+
+.nav-badge {
+  min-width: 1.5rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: #285446;
+  color: #d9ebe2;
+  font-size: 0.8rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.nav-badge-urgent {
+  background: #f3c776;
+  color: #3a2502;
+}
+
+.workspace-sidebar .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.nav-label {
+  white-space: nowrap;
+}
+
+.workspace-nav-group a[aria-current] .nav-badge:not(.nav-badge-urgent) {
+  background: #173b2f;
 }
