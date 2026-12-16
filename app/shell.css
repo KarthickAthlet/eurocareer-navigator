@@ -429,3 +429,27 @@ main .home-primary {
 .not-found-links {
   padding-inline-start: 1.2rem;
 }
+
+/* Phone menu: one column with a divider per group, so sections read top to bottom. */
+@media (max-width: 48rem) {
+  .workspace-sidebar nav[data-open="true"] {
+    display: block;
+    padding-block: 0.25rem 0.5rem;
+  }
+
+  .workspace-sidebar nav[data-open="true"] .workspace-nav-group {
+    padding-block: 0.6rem;
+    border-top: 1px solid #2f5a4b;
+  }
+
+  .workspace-sidebar nav[data-open="true"] .workspace-nav-group ul {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .workspace-sidebar nav[data-open="true"] .workspace-nav-group a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
