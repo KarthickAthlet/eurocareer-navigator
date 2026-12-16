@@ -3,6 +3,8 @@
 import './offer-ui.css';
 
 import { useState, type FormEvent } from 'react';
+
+const empty = (value: FormDataEntryValue | null) => value === null || String(value).trim() === '';
 import { priorities, scorePriorities } from './priorities';
 
 type Offer = { name: string; base: number; bonus: number; location: string; terms: string; priorityScore: number | null };
@@ -11,14 +13,17 @@ const currencies = ['EUR', 'GBP', 'USD', 'CHF'] as const;
 export default function OfferComparison() {
   const [result, setResult] = useState<{ currency: string; offers: Offer[] } | null>(null);
 
+  // Recalculated on every edit, so the summary always matches what is entered.
   function compare(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
+    const bases = ['a', 'b'].map((id) => fields.get(`base-${id}`));
+    if (bases.some(empty) || bases.some((value) => !(Number(value) >= 0))) { setResult(null); return; }
     const weights = priorities.map((_, index) => Number(fields.get(`weight-${index}`)));
     const offers = ['a', 'b'].map((id) => ({
       name: String(fields.get(`name-${id}`)).trim() || (id === 'a' ? 'Offer A' : 'Offer B'),
       base: Number(fields.get(`base-${id}`)),
-      bonus: Number(fields.get(`bonus-${id}`)),
+      bonus: empty(fields.get(`bonus-${id}`)) ? 0 : Number(fields.get(`bonus-${id}`)),
       location: String(fields.get(`location-${id}`)).trim(),
       terms: String(fields.get(`terms-${id}`)).trim(),
       priorityScore: scorePriorities(weights, priorities.map((_, index) => {
@@ -34,8 +39,21 @@ export default function OfferComparison() {
   return (
     <section aria-labelledby="compare-offers">
       <h2 id="compare-offers">Compare two offers</h2>
-      <p>Enter annual gross amounts in the same currency. The total includes the target bonus, which can vary.</p>
-      <form onSubmit={compare} onChange={() => setResult(null)}>
+      <p>Enter annual gross amounts in the same currency. The total includes the target bonus, which can vary. The summary updates as you type.</p>
+      <div className="offer-summary" aria-live="polite">
+        {result && money ? (
+          <ul>
+            {result.offers.map((offer, index) => (
+              <li key={index}>
+                <span className="offer-summary-name">{offer.name}</span>
+                <span><span className="offer-summary-label">Total at target</span> {money.format(offer.base + offer.bonus)}</span>
+                <span><span className="offer-summary-label">Priority fit</span> {offer.priorityScore === null ? 'Not scored' : `${offer.priorityScore.toFixed(1)} / 5`}</span>
+              </li>
+            ))}
+          </ul>
+        ) : <p>Enter the annual base pay for both offers to see them side by side.</p>}
+      </div>
+      <form onSubmit={compare} onInput={compare} onChange={compare}>
         <p className="offer-currency"><label htmlFor="offer-currency">Currency</label>{' '}
           <select id="offer-currency" name="currency">
             {currencies.map((currency) => <option key={currency}>{currency}</option>)}
@@ -76,10 +94,9 @@ export default function OfferComparison() {
           </fieldset>
         ))}
         </div>
-        <p><button type="submit">Compare offers</button></p>
       </form>
       {result && money && (
-        <div role="region" aria-live="polite" aria-label="Offer comparison results">
+        <div role="region" aria-label="Offer comparison results">
           <h3>Annual compensation</h3>
           <table>
             <thead><tr><th scope="col">Offer</th><th scope="col">Base</th><th scope="col">Target bonus</th><th scope="col">Total at target</th></tr></thead>
