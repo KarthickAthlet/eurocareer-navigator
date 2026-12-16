@@ -3,31 +3,50 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { readApplications } from './application-tracker/application-storage';
+import NavIcon from './nav-icons';
+
+type Counts = { applications: number; due: number };
+
+// Counts come from applications saved in this browser and refresh on every page change.
+function browserCounts(): Counts | null {
+  try {
+    const applications = readApplications();
+    const now = new Date();
+    const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+      .map((part, index) => String(part).padStart(index === 0 ? 4 : 2, '0')).join('-');
+    const due = applications.filter(({ status, followUpDate }) =>
+      status !== 'Closed' && typeof followUpDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(followUpDate) && followUpDate <= today).length;
+    return { applications: applications.length, due };
+  } catch {
+    return null;
+  }
+}
 
 const groups = [
-  { name: 'Overview', links: [{ href: '/', label: 'Home' }] },
-  { name: 'Discover', links: [{ href: '/jobs', label: 'Find jobs' }, { href: '/countries', label: 'Explore destinations' }] },
+  { name: 'Overview', links: [{ href: '/', icon: 'home', label: 'Home' }] },
+  { name: 'Discover', links: [{ href: '/jobs', icon: 'search', label: 'Find jobs' }, { href: '/countries', icon: 'pin', label: 'Explore destinations' }] },
   { name: 'Pipeline', links: [
-    { href: '/application-tracker', label: 'Application tracker' },
-    { href: '/follow-ups', label: 'Follow-ups' },
-    { href: '/recruiters', label: 'Recruiter contacts' },
+    { href: '/application-tracker', icon: 'board', label: 'Application tracker' },
+    { href: '/follow-ups', icon: 'bell', label: 'Follow-ups' },
+    { href: '/recruiters', icon: 'people', label: 'Recruiter contacts' },
   ] },
   { name: 'Preparation', links: [
-    { href: '/profile', label: 'Candidate profile' },
-    { href: '/resume', label: 'Résumé drafts' },
-    { href: '/interview-prep', label: 'Interview practice' },
-    { href: '/skill-roadmap', label: 'Skill roadmap' },
-    { href: '/language-practice', label: 'Language practice' },
+    { href: '/profile', icon: 'person', label: 'Candidate profile' },
+    { href: '/resume', icon: 'document', label: 'Résumé drafts' },
+    { href: '/interview-prep', icon: 'chat', label: 'Interview practice' },
+    { href: '/skill-roadmap', icon: 'steps', label: 'Skill roadmap' },
+    { href: '/language-practice', icon: 'language', label: 'Language practice' },
   ] },
   { name: 'Relocate', links: [
-    { href: '/offer-review', label: 'Compare offers' },
-    { href: '/relocation-checklist', label: 'Relocation plan' },
-    { href: '/relocation-budget', label: 'Moving budget' },
-    { href: '/document-readiness', label: 'Documents' },
+    { href: '/offer-review', icon: 'scale', label: 'Compare offers' },
+    { href: '/relocation-checklist', icon: 'route', label: 'Relocation plan' },
+    { href: '/relocation-budget', icon: 'wallet', label: 'Moving budget' },
+    { href: '/document-readiness', icon: 'folder', label: 'Documents' },
   ] },
   { name: 'Settings', links: [
-    { href: '/account', label: 'Account' },
-    { href: '/browser-backup', label: 'Data & backup' },
+    { href: '/account', icon: 'account', label: 'Account' },
+    { href: '/browser-backup', icon: 'backup', label: 'Data & backup' },
   ] },
 ] as const;
 
@@ -35,6 +54,16 @@ export default function WorkspaceNav() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const [counts, setCounts] = useState<Counts | null>(null);
+
+  useEffect(() => {
+    setCounts(browserCounts());
+    function refresh(event: StorageEvent) {
+      if (event.key === null || event.key === 'eurocareer.applications') setCounts(browserCounts());
+    }
+    window.addEventListener('storage', refresh);
+    return () => window.removeEventListener('storage', refresh);
+  }, [pathname]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -57,14 +86,25 @@ export default function WorkspaceNav() {
           <div className="workspace-nav-group" key={name}>
             <p>{name}</p>
             <ul>
-              {links.map(({ href, label }) => (
+              {links.map(({ href, icon, label }) => {
+                const badge = href === '/application-tracker' && counts?.applications
+                  ? { value: counts.applications, text: `${counts.applications} saved`, urgent: false }
+                  : href === '/follow-ups' && counts?.due
+                    ? { value: counts.due, text: `${counts.due} due`, urgent: true }
+                    : null;
+                return (
                 <li key={href}>
                   <Link href={href} onClick={() => setMenuOpen(false)}
                     aria-current={pathname === href ? 'page' : href !== '/' && pathname.startsWith(href + '/') ? 'location' : undefined}>
-                    {label}
+                    <NavIcon name={icon} />
+                    <span className="nav-label">{label}</span>
+                    {badge && <span className={badge.urgent ? 'nav-badge nav-badge-urgent' : 'nav-badge'}>
+                      <span aria-hidden="true">{badge.value}</span><span className="visually-hidden">, {badge.text}</span>
+                    </span>}
                   </Link>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </div>
         ))}
