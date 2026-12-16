@@ -9,16 +9,16 @@ import { medianReplyDays, searchStats } from './search-stats';
 function StatsTable({ caption, groups }: { caption: string; groups: ReturnType<typeof searchStats>['totals'] }) {
   if (!groups.size) return null;
   return (
-    <div style={{ overflowX: 'auto' }}>
-      <table>
+    <div className="stats-table-wrap">
+      <table className="stats-table" role="table">
         <caption>{caption}</caption>
-        <thead><tr><th scope="col">Group</th><th scope="col">Applied</th><th scope="col">Reached interview</th><th scope="col">Reached offer</th><th scope="col">Median reply time</th></tr></thead>
-        <tbody>{[...groups].sort(([a], [b]) => a.localeCompare(b)).map(([label, stats]) => {
+        <thead role="rowgroup"><tr role="row">{['Group', 'Applied', 'Reached interview', 'Reached offer', 'Median reply time'].map((heading) => <th scope="col" role="columnheader" key={heading}>{heading}</th>)}</tr></thead>
+        <tbody role="rowgroup">{[...groups].sort(([a], [b]) => a.localeCompare(b)).map(([label, stats]) => {
           const rate = (count: number) => `${count} (${Math.round(count / stats.applied * 100)}%)`;
           const median = medianReplyDays(stats.replyDays);
-          return <tr key={label}>
-            <th scope="row">{label}</th><td>{stats.applied}</td><td>{rate(stats.interviewing)}</td>
-            <td>{rate(stats.offers)}</td><td>{median === null ? 'No timed replies' : `${median.toFixed(1)} days (${stats.replyDays.length})`}</td>
+          return <tr role="row" key={label}>
+            <th scope="row" role="rowheader">{label}</th><td role="cell" data-label="Applied">{stats.applied}</td><td role="cell" data-label="Reached interview">{rate(stats.interviewing)}</td>
+            <td role="cell" data-label="Reached offer">{rate(stats.offers)}</td><td role="cell" data-label="Median reply time">{median === null ? 'No timed replies' : `${median.toFixed(1)} days (${stats.replyDays.length})`}</td>
           </tr>;
         })}</tbody>
       </table>

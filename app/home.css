@@ -61,11 +61,12 @@ main .home-secondary {
   list-style: none;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(8.75rem, 1fr));
   gap: 0.5rem;
 }
 
 .pipeline-counts li {
+  overflow-wrap: normal;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 0.65rem;
@@ -89,4 +90,8 @@ main .home-secondary {
   color: #7a4306;
   font-size: 0.85rem;
   font-weight: 650;
+}
+
+main time {
+  white-space: nowrap;
 }
