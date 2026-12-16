@@ -139,3 +139,163 @@ main button.primary-action {
   gap: 0.5rem;
   margin-block: 0.35rem;
 }
+
+/* Views and layout: two segmented controls in one row above the list. */
+.tracker-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-block: 0.75rem 0.25rem;
+}
+
+.tracker-views,
+.tracker-layout {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+}
+
+main .tracker-toolbar button {
+  min-height: 38px;
+  padding-inline: 0.8rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  font-weight: 600;
+}
+
+main .tracker-toolbar button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Cards: details on the left, status and quick actions on the right; the rest runs full width. */
+.application-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 1.25rem;
+  align-items: start;
+}
+
+.application-list > li > :not(.application-main, .application-side) {
+  grid-column: 1 / -1;
+}
+
+.application-main > p {
+  margin-block: 0.2rem;
+}
+
+.application-title {
+  font-size: 1.05rem;
+}
+
+.application-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.application-side .application-status {
+  margin-block: 0;
+}
+
+.application-follow-up label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+main .application-follow-up input[type="date"] {
+  width: auto;
+  min-height: 38px;
+  padding-block: 0.2rem;
+}
+
+@media (max-width: 40rem) {
+  .application-list > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .application-side {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 40rem) {
+  .tracker-views,
+  .tracker-layout {
+    display: grid;
+    width: 100%;
+  }
+
+  .tracker-views {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .tracker-layout {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Board: five columns side by side; on narrow screens the row scrolls sideways. */
+.tracker-pipeline #application-pipeline {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(10rem, 1fr));
+  gap: 0.6rem;
+  overflow-x: auto;
+  padding-block-end: 0.5rem;
+}
+
+.tracker-pipeline #application-pipeline > section {
+  padding: 0.6rem;
+  background: #eaefeb;
+  border: 0;
+  border-radius: 0.8rem;
+}
+
+.tracker-pipeline #application-pipeline h3 {
+  margin-block: 0.1rem 0.5rem;
+  font-size: 0.95rem;
+}
+
+.tracker-pipeline #application-pipeline > section > p {
+  margin: 0;
+  padding: 1rem 0.5rem;
+  border: 1px dashed #b9c8c0;
+  border-radius: 0.6rem;
+  color: var(--muted);
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.tracker-pipeline #application-pipeline li {
+  padding: 0.65rem 0.7rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+}
+
+.tracker-pipeline #application-pipeline li p {
+  margin-block: 0.15rem 0.45rem;
+  color: var(--muted);
+}
+
+.tracker-pipeline #application-pipeline label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.tracker-pipeline #application-pipeline select {
+  min-height: 36px;
+  width: 100%;
+}
