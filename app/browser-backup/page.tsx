@@ -11,7 +11,7 @@ export default async function BrowserBackup() {
   const signedIn = Boolean(client && (await client.auth.getUser()).data.user);
   return (
     <main>
-      <h1>Back up this browser workspace</h1>
+      <h1>Data &amp; backup</h1>
       <p>Save everything this browser keeps in one file: job applications, captured job descriptions, Gmail thread links, your profile, résumé drafts, practice notes, contacts, searches and checklists. Keep it somewhere private.</p>
       {signedIn && <p>You can also save the workspace to your account and restore it in another browser.</p>}
       <BackupControls account={signedIn} />

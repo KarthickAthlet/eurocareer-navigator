@@ -514,3 +514,131 @@ main .home-primary {
 .workspace-nav-group a[aria-current] .nav-badge:not(.nav-badge-urgent) {
   background: #173b2f;
 }
+
+/* Disclosures: one chevron that turns when open, used for every expandable section. */
+main details:not(.getting-started-compact) > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+}
+
+main details:not(.getting-started-compact) > summary::-webkit-details-marker {
+  display: none;
+}
+
+main details:not(.getting-started-compact) > summary::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline: 0.2rem 0.15rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+main details[open]:not(.getting-started-compact) > summary::before {
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main details > summary::before {
+    transition: none;
+  }
+}
+
+/* Native checkboxes and radios in the brand colour, a little larger than the default. */
+main input:is([type="checkbox"], [type="radio"]) {
+  accent-color: var(--accent);
+  width: 1.15rem;
+  height: 1.15rem;
+  vertical-align: -0.15em;
+}
+
+/* Urgency badges: overdue is red with an alert mark, due today is amber with a clock. */
+.due-tag[data-urgency] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.due-tag[data-urgency]::before {
+  content: "";
+  width: 0.85em;
+  height: 0.85em;
+  background: currentColor;
+  -webkit-mask: var(--due-icon) center / contain no-repeat;
+  mask: var(--due-icon) center / contain no-repeat;
+}
+
+.due-tag[data-urgency="overdue"] {
+  background: #fbeae6;
+  color: #96382c;
+  --due-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm-1 4h2v5H7V4Zm0 6.5h2v2H7v-2Z'/%3E%3C/svg%3E");
+}
+
+.due-tag[data-urgency="today"] {
+  background: #fbf0dc;
+  color: #7a5410;
+  --due-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm0 2a6 6 0 1 1 0 12A6 6 0 0 1 8 2Zm-1 2v4.6l3.3 2 1-1.7L9 7.5V4H7Z'/%3E%3C/svg%3E");
+}
+
+/* Links that leave the app carry an arrow-out mark. */
+main a[href^="http"]:not(.home-primary, .primary-link)::after {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-inline-start: 0.25em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9 1h6v6h-2V4.4L7.7 9.7 6.3 8.3 11.6 3H9V1ZM2 3h5v2H4v7h7V9h2v5H2V3Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M9 1h6v6h-2V4.4L7.7 9.7 6.3 8.3 11.6 3H9V1ZM2 3h5v2H4v7h7V9h2v5H2V3Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Board cards already name their site, so the arrow would be noise there. */
+main .board-cards a::after {
+  display: none;
+}
+
+/* Error and unavailable states: a tinted panel with next steps, not a lone sentence. */
+.state-panel {
+  margin-block: 1rem;
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid #b2463a;
+  border-radius: 0.8rem;
+}
+
+.state-panel[data-tone="info"] {
+  border-left-color: var(--accent);
+}
+
+.state-panel h2 {
+  margin-block: 0 0.35rem;
+  font-size: 1.15rem;
+}
+
+.state-panel p {
+  margin-block: 0.25rem 0.6rem;
+}
+
+.state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+main .state-actions .home-primary {
+  min-height: 44px;
+}

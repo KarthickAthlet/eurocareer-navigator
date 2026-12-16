@@ -132,8 +132,8 @@ export default function CareerDashboard({ source }: { source: Awaited<ReturnType
           {focus.kind === 'interview' ? 'Prepare for your interview' : 'Follow up'} with <strong>{focus.application.employer}</strong> about {focus.application.role}
         </p>
         <p className="next-action-meta">
-          {focus.kind === 'overdue' && <span className="due-tag">{daysBetween(focus.due, today) === 1 ? '1 day overdue' : `${daysBetween(focus.due, today)} days overdue`}</span>}
-          {focus.kind === 'today' && <span className="due-tag">Due today</span>}
+          {focus.kind === 'overdue' && <span className="due-tag" data-urgency="overdue">{daysBetween(focus.due, today) === 1 ? '1 day overdue' : `${daysBetween(focus.due, today)} days overdue`}</span>}
+          {focus.kind === 'today' && <span className="due-tag" data-urgency="today">Due today</span>}
           {focus.kind === 'interview' && <>Interview on <time dateTime={focus.application.interviewDate ?? undefined}>{focus.application.interviewDate}</time></>}
           {focus.kind !== 'interview' && typeof focus.application.nextAction === 'string' && focus.application.nextAction && <> {focus.application.nextAction}</>}
         </p>
@@ -197,7 +197,7 @@ export default function CareerDashboard({ source }: { source: Awaited<ReturnType
                 <li key={application.id}>
                   <div>
                     <strong>{application.role}</strong> at {application.employer}{' '}
-                    <span className="due-tag">{due === today ? 'Due today' : 'Overdue'}</span>{' '}
+                    <span className="due-tag" data-urgency={due === today ? 'today' : 'overdue'}>{due === today ? 'Due today' : 'Overdue'}</span>{' '}
                     <time dateTime={application.followUpDate}>{application.followUpDate}</time>
                     {typeof application.nextAction === 'string' && application.nextAction && <p>{application.nextAction}</p>}
                   </div>

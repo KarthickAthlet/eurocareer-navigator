@@ -106,6 +106,10 @@ main time {
   border-radius: 0.9rem;
 }
 
+.next-action[data-kind="overdue"] {
+  border-left-color: #b2463a;
+}
+
 .next-action[data-kind="interview"] {
   border-left-color: var(--accent);
 }

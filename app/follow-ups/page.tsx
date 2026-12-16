@@ -19,7 +19,7 @@ export default async function FollowUpsPage({ searchParams }: {
 
   return (
     <main>
-      <h1>{weekly ? 'Weekly job search review' : daily ? 'Daily job search review' : 'Application follow-ups'}</h1>
+      <h1>Follow-ups</h1>
       <nav className="view-switch" aria-label="Follow-up views">
         <Link href="/follow-ups" aria-current={!daily && !weekly ? 'page' : undefined}>All follow-ups</Link>
         <Link href="/follow-ups?view=today" aria-current={daily ? 'page' : undefined}>Due today</Link>

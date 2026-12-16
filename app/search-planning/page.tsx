@@ -4,12 +4,12 @@ import SavedSearches from "./saved-searches";
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = { title: "Plan your job search | EuroCareer Navigator" };
+export const metadata: Metadata = { title: "Search planning | EuroCareer Navigator" };
 
 export default function Page() {
   return (
     <main>
-      <h1>{"Plan your job search"}</h1>
+      <h1>Search planning</h1>
       <p>{"Create a routine around the roles and locations you want."}</p>
       <ul>
         <li>{"Pick a few target titles and locations."}</li>
