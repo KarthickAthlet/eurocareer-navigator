@@ -5,6 +5,7 @@ import RemoteList from './remote-list';
 import { connection } from 'next/server';
 import { cacheJobicyFeed, JobicyFetchError } from '../../../lib/jobs/jobicy-cache';
 import { filterActiveListings, parseJobicyFeed } from '../../../lib/jobs/jobicy';
+import { formatDay } from '../../../lib/dates/friendly';
 
 export const metadata: Metadata = { title: 'Remote jobs in Europe | EuroCareer Navigator' };
 
@@ -51,7 +52,7 @@ export default async function RemoteJobs() {
       ) : (
         <>
           {stale && <p role="status">Showing the last successful refresh. Availability may have changed.</p>}
-          <p>Feed last fetched <time dateTime={result.checkedAt}>{result.checkedAt.slice(0, 16).replace('T', ' ')} UTC</time>.</p>
+          <p>Feed last fetched <time dateTime={result.checkedAt}>{formatDay(result.checkedAt)}, {result.checkedAt.slice(11, 16)} UTC</time>.</p>
           {result.listings.length === 0 ? <p>No recent vacancies were returned.</p> : <RemoteList listings={result.listings} />}
         </>
       )}

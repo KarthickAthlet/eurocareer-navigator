@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { formatDay } from '../../lib/dates/friendly';
 
 type Contact = {
   id: string;
@@ -112,7 +113,7 @@ export default function RecruiterContacts() {
               {contact.email && <p>{contact.email}</p>}
               {contact.notes && <p>{contact.notes}</p>}
               {/^\d{4}-\d{2}-\d{2}$/.test(contact.followUp) && (
-                <p>Follow up on <time dateTime={contact.followUp}>{contact.followUp}</time></p>
+                <p>Follow up on <time dateTime={contact.followUp}>{formatDay(contact.followUp)}</time></p>
               )}
               <button type="button" aria-label={`Edit ${contact.name}`} onClick={() => setEditing(contact)}>Edit</button>{' '}
               <button type="button" aria-label={`Remove ${contact.name}`} onClick={() => {

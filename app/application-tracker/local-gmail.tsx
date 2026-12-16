@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { gmailThreadId, type ThreadSummary } from '../../lib/google/recruiter-reply';
+import { formatDay } from '../../lib/dates/friendly';
 
 const checkInterval = 300_000;
 export const gmailThreadKey = (id: string) => `eurocareer.gmail-thread.${id}`;
@@ -95,7 +96,7 @@ export default function LocalGmail({ id, label, onReply }: { id: string; label: 
           <li key={item.id}>
             <button type="button" aria-label={`Link thread ${item.subject}`} onClick={() => link(item.id)}>Link</button>{' '}
             <strong>{item.subject}</strong>{item.from && <> · {item.from}</>}
-            {item.at && <> · <time dateTime={item.at}>{item.at.slice(0, 10)}</time></>}
+            {item.at && <> · <time dateTime={item.at}>{formatDay(item.at)}</time></>}
           </li>
         ))}
       </ul> : <p>No recent threads were found.</p>)}

@@ -21,6 +21,7 @@ import { calendarDate, followUpCalendar } from '../../lib/jobs/follow-up-calenda
 
 import { inspectApplicationBackup, listingLink } from './backup';
 import { clearRecoveryCopies, readApplications, recoveryCopies, resetApplicationStorage, setAsideApplicationCount, statuses, unreadableApplications, validRecord, writeApplications, type Application } from './application-storage';
+import { formatDay, localToday, relativeDay } from '../../lib/dates/friendly';
 
 export default function ApplicationTracker({ initialApplications, listingDraft, localCalendar, locationAvailable, activityAvailable, interviewAvailable, materialsAvailable }: {
   initialApplications: Application[] | null;
@@ -644,7 +645,7 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                 {(application.interviewDate || application.interviewNotes) && (
                   <details>
                     <summary>Interview preparation</summary>
-                    {application.interviewDate && <p>Interview on <time dateTime={application.interviewDate}>{application.interviewDate}</time></p>}
+                    {application.interviewDate && <p>Interview on <time dateTime={application.interviewDate}>{formatDay(application.interviewDate)}</time> <span className="relative-day">({relativeDay(localToday(), application.interviewDate)})</span></p>}
                     {localCalendar && application.interviewDate && <AddToCalendar id={application.id} role={application.role} employer={application.employer} date={application.interviewDate} />}
                     {application.interviewNotes && <p className={styles.interviewNotes}>{application.interviewNotes}</p>}
                   </details>

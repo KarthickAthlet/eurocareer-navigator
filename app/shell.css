@@ -642,3 +642,7 @@ main .board-cards a::after {
 main .state-actions .home-primary {
   min-height: 44px;
 }
+
+.relative-day {
+  color: var(--muted);
+}

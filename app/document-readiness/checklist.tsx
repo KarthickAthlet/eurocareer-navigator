@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import { formatDay } from '../../lib/dates/friendly';
 
 type Item = { id: string; label: string; expiry: string; ready: boolean };
 const key = 'eurocareer.document-readiness';
@@ -78,7 +79,7 @@ export default function DocumentChecklist() {
                   }} />{' '}
                   {item.label} ready
                 </label>{' '}
-                {item.expiry && <>· Expires <time dateTime={item.expiry}>{item.expiry}</time>{' '}</>}
+                {item.expiry && <>· Expires <time dateTime={item.expiry}>{formatDay(item.expiry)}</time>{' '}</>}
                 <button type="button" aria-label={`Remove ${item.label}`} onClick={() =>
                   save(items.filter(({ id }) => id !== item.id))
                 }>Remove</button>

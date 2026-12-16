@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { groupFollowUps } from './groups';
 import { readApplications, type Application } from '../application-tracker/application-storage';
+import { formatDay, localToday, relativeDay } from '../../lib/dates/friendly';
 
 export default function FollowUpAgenda({ initialApplications, initiallyDueOnly }: { initialApplications: Application[] | null; initiallyDueOnly: boolean }) {
   const [agenda, setAgenda] = useState<{ applications: Application[]; today: string } | null>(null);
@@ -46,7 +47,7 @@ export default function FollowUpAgenda({ initialApplications, initiallyDueOnly }
             {entries.map(({ application }) => (
               <li key={application.id}>
                 <strong>{application.role}</strong> at {application.employer}{' · '}
-                <time dateTime={application.followUpDate}>{application.followUpDate}</time>
+                <time dateTime={application.followUpDate}>{formatDay(application.followUpDate ?? '')}</time> <span className="relative-day">({relativeDay(localToday(), application.followUpDate ?? '')})</span>
                 {application.location && <p>Location: {application.location}</p>}
                 {typeof application.nextAction === 'string' && application.nextAction && <p>{application.nextAction}</p>}
               </li>
