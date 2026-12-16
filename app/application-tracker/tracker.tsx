@@ -60,6 +60,29 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
   const [pending, setPending] = useState(false);
   const [accountError, setAccountError] = useState('');
   const [restoreMessage, setRestoreMessage] = useState('');
+  // A removed application can be put back for a short time; its saved description and
+  // Gmail link are only deleted once that time is up.
+  const [removed, setRemoved] = useState<Application | null>(null);
+  const removedRef = useRef<Application | null>(null);
+
+  function forgetRemoved(application: Application) {
+    void deleteDescription(application.id).catch(() => {});
+    try { localStorage.removeItem(gmailThreadKey(application.id)); } catch {}
+  }
+
+  useEffect(() => {
+    removedRef.current = removed;
+    if (!removed) return;
+    const timer = window.setTimeout(() => {
+      forgetRemoved(removed);
+      setRemoved(null);
+    }, 10000);
+    return () => window.clearTimeout(timer);
+  }, [removed]);
+
+  useEffect(() => () => {
+    if (removedRef.current) forgetRemoved(removedRef.current);
+  }, []);
   const [storageError, setStorageError] = useState(false);
   const [storageBlocked, setStorageBlocked] = useState(false);
   const [setAsideCount, setSetAsideCount] = useState(0);
@@ -521,6 +544,20 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
         ? 'Practice notes are ready. Edit the application you want, insert the notes, and save changes.'
         : 'Practice notes are ready. This account needs the interview notes migration before it can save them.'}</p>}
       {restoreMessage && <p role="status">{restoreMessage}</p>}
+      <div className="toast-region" role="status">
+        {removed && (
+          <p className="toast">
+            Removed {removed.role} at {removed.employer}.{' '}
+            <button type="button" disabled={pending} onClick={async () => {
+              const application = removed;
+              setRemoved(null);
+              if (await save([...currentApplications.current, application], { type: 'add', records: [application] }) === null) {
+                setRemoved(application);
+              }
+            }}>Undo</button>
+          </p>
+        )}
+      </div>
       {/* The loading state uses the empty-state card, so a new visitor's page keeps its layout once storage is read. */}
       {(applications === null || applications.length === 0) && !storageBlocked && (
         <section className="tracker-empty" aria-labelledby="tracker-empty" aria-busy={applications === null || undefined}>
@@ -683,8 +720,8 @@ export default function ApplicationTracker({ initialApplications, listingDraft, 
                     onClick={async () => {
                       if (!window.confirm(`Remove ${application.role} at ${application.employer}?`)) return;
                       if (await save(applications.filter((item) => item.id !== application.id), { type: 'remove', id: application.id }) === null) return;
-                      void deleteDescription(application.id).catch(() => {});
-                      try { localStorage.removeItem(gmailThreadKey(application.id)); } catch {}
+                      if (removedRef.current) forgetRemoved(removedRef.current);
+                      setRemoved(application);
                       if (editing?.id === application.id) {
                         setEditingId(null);
                         setListingError('');
