@@ -9,7 +9,7 @@ const config: NextConfig = {
       source: '/:path*',
       headers: [
         { key: 'Content-Security-Policy', value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
-        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'Referrer-Policy', value: 'unsafe-url' },
         { key: 'X-Content-Type-Options', value: 'nosniff' },
       ],
     }];
