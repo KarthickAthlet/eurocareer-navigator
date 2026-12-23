@@ -32,7 +32,7 @@ jobs:
       # needed: actions/checkout is for the repository's own files; the action runs from the
       # public repo's dist/index.js referenced by the `uses:` line below.
       - name: MergeDelta publish
-        uses: mergedelta/action/publish@c957b2452535d580bc1e749dd645fb54591362fb # v1.9.2
+        uses: mergedelta/action/publish@08296deddc14941ce43fd4490c205f28863060f6 # v1.9.3
         with:
           github-token: ${{ github.token }}   # reads only: artifact, PRs, files, compare
           mergedelta-api: "https://ietochxecbljqodazkik.supabase.co/functions/v1"
