@@ -88,3 +88,5 @@ In Chrome Extensions, turn on Developer mode and load `extensions/job-capture` a
 ### Optional Gemini provider during local development
 
 With `npm run dev` on localhost, set `EUROCAREER_GEMINI_MODEL` to an available Gemini model and `EUROCAREER_GEMINI_API_KEY` to your own server-side key. Ollama remains the default when configured. Select Google Gemini and approve sending the two text fields for each request. The provider may charge for usage. Production builds ignore these Gemini settings.
+
+<!-- Temporary MergeDelta v1.12.0 scan verification -->
